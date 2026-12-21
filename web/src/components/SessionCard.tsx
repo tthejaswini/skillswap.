@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check, Video } from 'lucide-react'
 import { api } from '../lib/api'
 import type { SessionItem } from '../lib/types'
 import { useToast } from './Toast'
@@ -91,7 +92,7 @@ export function SessionCard({ session: s, myId, onChange }: Props) {
 
       {upcoming && s.meetingUrl && !editingLink && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <a href={s.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn-accent !py-2">📹 Join video call</a>
+          <a href={s.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn-accent !py-2"><Video className="h-4 w-4" /> Join video call</a>
           <button onClick={() => setEditingLink(true)} className="text-xs text-slate-500 hover:underline">Change link</button>
         </div>
       )}
@@ -128,7 +129,7 @@ export function SessionCard({ session: s, myId, onChange }: Props) {
         {s.status === 'completed' && !s.reviewedByMe && !reviewing && (
           <button onClick={() => setReviewing(true)} className="btn-accent !py-2">Leave a review</button>
         )}
-        {s.status === 'completed' && s.reviewedByMe && <span className="text-sm text-slate-500">✓ You reviewed this session</span>}
+        {s.status === 'completed' && s.reviewedByMe && <span className="text-sm text-slate-500"><Check className="mr-1 inline h-4 w-4" />You reviewed this session</span>}
       </div>
 
       {reviewing && (

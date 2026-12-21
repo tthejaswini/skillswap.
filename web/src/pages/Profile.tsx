@@ -48,7 +48,7 @@ export default function Profile() {
     <div className="page max-w-3xl">
       {params.get('welcome') && (
         <div className="mb-6 rounded-2xl bg-brand-100 p-5 text-brand-900 dark:bg-brand-500/15 dark:text-brand-100">
-          <p className="font-bold">Welcome to SkillSwap, {user.name.split(' ')[0]}! 🎉</p>
+          <p className="font-bold">Welcome to SkillSwap, {user.name.split(' ')[0]}!</p>
           <p className="mt-1 text-sm">Pick at least one skill you can teach and one you want to learn, then save. That’s how we find your matches.</p>
         </div>
       )}

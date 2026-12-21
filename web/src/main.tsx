@@ -19,7 +19,7 @@ import Matches from './pages/Matches'
 import Chat from './pages/Chat'
 import Sessions from './pages/Sessions'
 import PublicProfile from './pages/PublicProfile'
-import About from './pages/About'
+import { AboutHow, AboutFeatures, AboutJoin } from './pages/About'
 import Contact from './pages/Contact'
 import NotFound from './pages/NotFound'
 
@@ -34,7 +34,9 @@ createRoot(document.getElementById('root')!).render(
               <Route index element={<Landing />} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
-              <Route path="about" element={<About />} />
+              <Route path="about" element={<AboutHow />} />
+              <Route path="about/features" element={<AboutFeatures />} />
+              <Route path="about/join" element={<AboutJoin />} />
               <Route path="contact" element={<Contact />} />
               <Route path="people" element={<Explore />} />
               <Route path="u/:username" element={<PublicProfile />} />

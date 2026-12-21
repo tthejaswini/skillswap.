@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { ArrowLeftRight, Heart, PartyPopper, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
@@ -47,7 +48,7 @@ function CandidateCard({ c, leaving, onDecide, interactive }: { c: Candidate; le
         <div className="dot-grid absolute inset-0 opacity-30" />
         <span style={{ opacity: likeOpacity }} className="absolute left-5 top-5 -rotate-12 rounded-lg border-4 border-emerald-300 px-3 py-1 text-lg font-extrabold tracking-wider text-emerald-200">CONNECT</span>
         <span style={{ opacity: passOpacity }} className="absolute right-5 top-5 rotate-12 rounded-lg border-4 border-rose-300 px-3 py-1 text-lg font-extrabold tracking-wider text-rose-200">PASS</span>
-        {c.fit.mutual && <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-700 shadow">⇄ Two-way swap</span>}
+        {c.fit.mutual && <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-700 shadow"><ArrowLeftRight className="mr-1 inline h-3.5 w-3.5" />Two-way swap</span>}
         <div className="absolute -bottom-10 left-6 z-10 rounded-full ring-4 ring-white dark:ring-slate-900"><Avatar name={c.name} size="xl" /></div>
       </div>
 
@@ -117,10 +118,12 @@ export default function Discover() {
   const noSkills = !user || (user.teach.length === 0 && user.learn.length === 0)
 
   return (
-    <div className="page max-w-xl">
+    <div className="page max-w-xl !py-4">
+      <div className="[@media(max-height:700px)]:hidden">
       <p className="eyebrow text-center">Discover</p>
       <h1 className="page-title mt-1 text-center">Your best fits, ranked</h1>
-      <p className="mt-2 text-center text-slate-600 dark:text-slate-400">Swipe right to connect, left to pass. Arrow keys work too.</p>
+      <p className="mt-2 text-center text-slate-600 dark:text-slate-400 [@media(max-height:760px)]:hidden">Swipe right to connect, left to pass. Arrow keys work too.</p>
+      </div>
 
       {deck.length === 0 ? (
         <div className="mt-10">
@@ -132,13 +135,13 @@ export default function Discover() {
         </div>
       ) : (
         <>
-          <div className="relative mx-auto mt-8 h-[32rem] w-full">
+          <div className="relative mx-auto mt-6 h-[min(32rem,calc(100dvh-26rem))] min-h-[20rem] w-full">
             {deck[1] && <div className="card absolute inset-0 scale-95 opacity-60" aria-hidden="true" />}
             <CandidateCard key={deck[0].id} c={deck[0]} leaving={leaving} onDecide={decide} interactive={!leaving} />
           </div>
           <div className="mt-6 flex items-center justify-center gap-6">
-            <button onClick={() => decide('pass')} className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-400 bg-white text-2xl text-rose-500 shadow transition hover:bg-rose-50 active:scale-95 dark:bg-slate-900 dark:hover:bg-rose-500/10" aria-label="Pass">✕</button>
-            <button onClick={() => decide('like')} className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-lg transition hover:bg-emerald-600 active:scale-95" aria-label="Connect">♥</button>
+            <button onClick={() => decide('pass')} className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-400 bg-white text-2xl text-rose-500 shadow transition hover:bg-rose-50 active:scale-95 dark:bg-slate-900 dark:hover:bg-rose-500/10" aria-label="Pass"><X className="h-7 w-7" /></button>
+            <button onClick={() => decide('like')} className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-lg transition hover:bg-emerald-600 active:scale-95" aria-label="Connect"><Heart className="h-7 w-7 fill-current" /></button>
           </div>
           <p className="mt-4 text-center text-sm text-slate-500">{deck.length} {deck.length === 1 ? 'person' : 'people'} left</p>
         </>
@@ -147,7 +150,7 @@ export default function Discover() {
       {matched && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-label="New match">
           <div className="card animate-pop w-full max-w-sm p-8 text-center">
-            <p className="text-5xl">🎉</p>
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 text-white"><PartyPopper className="h-8 w-8" /></span>
             <h2 className="mt-3 text-2xl font-extrabold">It’s a match!</h2>
             <p className="mt-2 text-slate-600 dark:text-slate-400">You and <strong>{matched.name}</strong> both want to swap skills.</p>
             <div className="mt-6 flex flex-col gap-3">

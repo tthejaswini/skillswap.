@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Search } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
@@ -6,7 +7,7 @@ import { useToast } from '../components/Toast'
 import { PersonCard } from '../components/PersonCard'
 import { PersonCardSkeleton } from '../components/Skeleton'
 import { EmptyState, ErrorNote } from '../components/ui'
-import { categoryStyle } from '../lib/categories'
+import { CategoryIcon } from '../lib/categories'
 import type { DirectoryPerson } from '../lib/types'
 
 export default function Explore() {
@@ -49,7 +50,7 @@ export default function Explore() {
     try {
       const r = await api.swipe(p.id, 'like')
       if (r.matched) {
-        toast(`🎉 It’s a match with ${p.name.split(' ')[0]}!`)
+        toast(`It’s a match with ${p.name.split(' ')[0]}!`)
         const fresh = await api.people({ q, category, limit: 48 })
         setPeople(fresh.people)
       } else {
@@ -70,15 +71,15 @@ export default function Explore() {
       <p className="mt-2 max-w-2xl text-slate-600 dark:text-slate-400">Search by name or skill, or browse by what people teach. Connect with the ones you like.</p>
 
       <div className="relative mt-6 max-w-xl">
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true">🔍</span>
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
         <input className="input !pl-11" placeholder="Search people or skills, e.g. guitar, Python, Priya…" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search people or skills" />
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Filter by category taught">
         <button onClick={() => setCategory('')} className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${!category ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-brand-300 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'}`}>All</button>
         {categories.map((c) => (
-          <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${category === c ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-brand-300 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'}`}>
-            <span aria-hidden="true">{categoryStyle(c).icon}</span> {c}
+          <button key={c} onClick={() => setCategory(c)} aria-pressed={category === c} className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition ${category === c ? 'bg-brand-600 text-white shadow-sm' : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:ring-brand-300 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700'}`}>
+            <CategoryIcon category={c} /> {c}
           </button>
         ))}
       </div>

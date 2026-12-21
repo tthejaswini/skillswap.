@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { Avatar } from '../components/Avatar'
@@ -73,7 +74,7 @@ export default function PublicProfile() {
           )}
         </div>
       </div>
-      <p className="mt-6 text-center"><Link to="/discover" className="text-sm text-slate-500 hover:underline">← Back to Discover</Link></p>
+      <p className="mt-6 text-center"><Link to="/discover" className="text-sm text-slate-500 hover:underline"><ArrowLeft className="mr-1 inline h-3.5 w-3.5" />Back to Discover</Link></p>
     </div>
   )
 }

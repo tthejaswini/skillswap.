@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Check, Heart, MessageCircle } from 'lucide-react'
 import type { DirectoryPerson } from '../lib/types'
 import { Avatar } from './Avatar'
 import { SkillChip } from './SkillChip'
@@ -24,7 +25,7 @@ export function PersonCard({ person: p, loggedIn, busy, onConnect, style }: Prop
           <p className="text-sm text-slate-500">@{p.username}</p>
           <p className="mt-0.5 text-xs">
             {p.rating.count > 0 && p.rating.average !== null ? (
-              <><Stars value={p.rating.average} size="text-xs" /> <span className="font-semibold">{p.rating.average}</span> <span className="text-slate-500">({p.rating.count})</span></>
+              <><Stars value={p.rating.average} size="h-3.5 w-3.5" /> <span className="font-semibold">{p.rating.average}</span> <span className="text-slate-500">({p.rating.count})</span></>
             ) : (
               <span className="text-slate-400">New member</span>
             )}
@@ -52,11 +53,11 @@ export function PersonCard({ person: p, loggedIn, busy, onConnect, style }: Prop
 
       <div className="mt-auto flex gap-2 pt-5">
         {p.status === 'matched' && p.matchId ? (
-          <Link to={`/chat/${p.matchId}`} className="btn-primary flex-1 !py-2">💬 Message</Link>
+          <Link to={`/chat/${p.matchId}`} className="btn-primary flex-1 !py-2"><MessageCircle className="h-4 w-4" /> Message</Link>
         ) : p.status === 'liked' ? (
-          <span className="btn flex-1 cursor-default !py-2 bg-slate-100 text-slate-500 dark:bg-slate-800">✓ Request sent</span>
+          <span className="btn flex-1 cursor-default !py-2 bg-slate-100 text-slate-500 dark:bg-slate-800"><Check className="h-4 w-4" /> Request sent</span>
         ) : loggedIn ? (
-          <button className="btn-primary flex-1 !py-2" disabled={busy} onClick={() => onConnect?.(p)}>♥ Connect</button>
+          <button className="btn-primary flex-1 !py-2" disabled={busy} onClick={() => onConnect?.(p)}><Heart className="h-4 w-4" /> Connect</button>
         ) : (
           <Link to="/register" className="btn-primary flex-1 !py-2">Join to connect</Link>
         )}

@@ -38,7 +38,7 @@ export default function Sessions() {
           {items.map((s) => (
             <div key={s.id}>
               <SessionCard session={s} myId={user.id} onChange={update} />
-              <Link to={`/chat/${s.matchId}`} className="mt-1 inline-block text-xs text-brand-600 hover:underline dark:text-brand-400">Open conversation →</Link>
+              <Link to={`/chat/${s.matchId}`} className="mt-1 inline-block text-xs text-brand-600 hover:underline dark:text-brand-400">Open conversation</Link>
             </div>
           ))}
         </div>

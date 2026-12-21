@@ -1,16 +1,20 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Navbar } from './Navbar'
-import { Footer } from './Footer'
+import { Footer, FooterSlim } from './Footer'
 import { Spinner } from './ui'
+
+// Pages where people work (not read) get a slim footer, so they fit the window
+const SLIM_FOOTER = ['/', '/dashboard', '/discover', '/matches', '/chat', '/sessions', '/profile', '/about']
 
 export function Layout() {
   const { pathname } = useLocation()
+  const slim = SLIM_FOOTER.some((p) => pathname === p || (p !== '/' && pathname.startsWith(p + '/')))
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main key={pathname} className="flex-1 animate-fade-in"><Outlet /></main>
-      <Footer />
+      <main key={pathname} className="flex flex-1 animate-fade-in flex-col"><Outlet /></main>
+      {slim ? <FooterSlim /> : <Footer />}
     </div>
   )
 }

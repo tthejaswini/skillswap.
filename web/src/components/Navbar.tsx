@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { ArrowLeft, Menu, Moon, Sun, X } from 'lucide-react'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Logo } from './Logo'
 import { Avatar } from './Avatar'
@@ -18,7 +19,7 @@ function ThemeToggle() {
   }
   return (
     <button onClick={toggle} className="btn-ghost !px-3" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
-      {dark ? '☀️' : '🌙'}
+      {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
     </button>
   )
 }
@@ -31,6 +32,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { unreadMessages, pendingSessions } = useSummary()
   const [open, setOpen] = useState(false)
 
@@ -40,14 +42,28 @@ export function Navbar() {
     navigate('/')
   }
   const close = () => setOpen(false)
+  const showBack = pathname !== '/' && !(user && pathname === '/dashboard')
+  // Go to the previous page; if this is the first page of the visit, go home instead
+  const goBack = () => {
+    close()
+    if (window.history.state && window.history.state.idx > 0) navigate(-1)
+    else navigate(user ? '/dashboard' : '/')
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link to="/" onClick={close} aria-label="SkillSwap home"><Logo /></Link>
+        <div className="flex items-center gap-2">
+          {showBack && (
+            <button onClick={goBack} className="btn-ghost !px-2.5" aria-label="Go back" title="Back">
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          )}
+          <Link to="/" onClick={close} aria-label="SkillSwap home"><Logo /></Link>
+        </div>
 
         <button className="btn-ghost !px-3 lg:hidden" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Toggle menu">
-          {open ? '✕' : '☰'}
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
 
         <nav className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 border-b border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950 lg:static lg:flex lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:dark:bg-transparent`}>
@@ -67,7 +83,7 @@ export function Navbar() {
           ) : (
             <>
               <NavLink to="/people" className={linkClass} onClick={close}>Explore</NavLink>
-              <NavLink to="/about" className={linkClass} onClick={close}>About</NavLink>
+              <NavLink to="/about" className={linkClass} onClick={close}>How it works</NavLink>
               <NavLink to="/contact" className={linkClass} onClick={close}>Contact</NavLink>
               <ThemeToggle />
               <Link to="/login" className="btn-ghost" onClick={close}>Log in</Link>

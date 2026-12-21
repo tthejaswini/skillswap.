@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
@@ -179,7 +180,7 @@ export default function Chat() {
   return (
     <div className="page">
       <div className="mb-5 flex items-center gap-4">
-        <Link to="/matches" className="btn-ghost !px-3" aria-label="Back to matches">←</Link>
+        <Link to="/matches" className="btn-ghost !px-3" aria-label="Back to matches"><ArrowLeft className="h-5 w-5" /></Link>
         <Avatar name={other.name} />
         <div>
           <h1 className="text-xl font-bold">{other.name}</h1>
@@ -190,7 +191,7 @@ export default function Chat() {
       <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
         <section className="card flex h-[68vh] flex-col" aria-label="Conversation">
           <div ref={box} className="flex-1 space-y-2 overflow-y-auto p-4">
-            {messages.length === 0 && <p className="py-10 text-center text-slate-500">Say hello and suggest a time to swap. 👋</p>}
+            {messages.length === 0 && <p className="py-10 text-center text-slate-500">Say hello and suggest a time to swap.</p>}
             {messages.map((m, i) => {
               const mine = m.senderId === user.id
               return (
