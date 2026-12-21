@@ -2,7 +2,6 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { HeroDemo } from '../components/HeroDemo'
-import { SkillChip } from '../components/SkillChip'
 
 // The landing page is exactly one screen on desktop: everything else opens on its own page.
 export default function Landing() {
@@ -35,9 +34,6 @@ export default function Landing() {
         </div>
 
         <div className="relative mx-auto hidden w-full max-w-md animate-fade-up [animation-delay:150ms] md:block">
-          <span aria-hidden="true" className="absolute -top-5 -left-4 z-10 animate-float"><SkillChip skill={{ id: 'c1', name: 'Guitar', category: 'Music' }} /></span>
-          <span aria-hidden="true" className="absolute -bottom-4 -right-4 z-10 animate-float-slow"><SkillChip skill={{ id: 'c2', name: 'Python', category: 'Programming' }} /></span>
-          <span aria-hidden="true" className="absolute -bottom-5 left-6 z-10 animate-float-slow"><SkillChip skill={{ id: 'c3', name: 'Spanish', category: 'Languages' }} /></span>
           <HeroDemo />
         </div>
       </div>
