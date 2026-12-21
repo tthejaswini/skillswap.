@@ -4,6 +4,7 @@ import { isValidObjectId } from 'mongoose'
 import { User } from '../models/user'
 import { Skill } from '../models/skill'
 import { Match, pairKeyOf } from '../models/match'
+import { Review } from '../models/review'
 import { serializePublicUser, serializeSelf } from '../services/serializers'
 import { badRequest, notFound } from '../utils/httpError'
 
@@ -47,5 +48,21 @@ export async function getByUsername(req: Request, res: Response) {
     const matched = await Match.exists({ pairKey: pairKeyOf(req.userId, String(user._id)) })
     if (matched) profile.email = user.email
   }
+
+  const [stats] = await Review.aggregate<{ avg: number; n: number }>([
+    { $match: { reviewee: user._id } },
+    { $group: { _id: null, avg: { $avg: '$rating' }, n: { $sum: 1 } } },
+  ])
+  const recent = await Review.find({ reviewee: user._id })
+    .sort({ createdAt: -1 })
+    .limit(5)
+    .populate('reviewer', 'name username')
+    .populate({ path: 'session', populate: { path: 'skill', select: 'name category' } })
+  profile.rating = { average: stats ? Math.round(stats.avg * 10) / 10 : null, count: stats?.n ?? 0 }
+  profile.reviews = recent.map((r) => {
+    const reviewer = r.reviewer as unknown as { name: string; username: string }
+    const session = r.session as unknown as { skill?: { name: string } } | null
+    return { id: String(r._id), rating: r.rating, comment: r.comment, createdAt: (r as unknown as { createdAt: Date }).createdAt, reviewer: { name: reviewer.name, username: reviewer.username }, skill: session?.skill?.name ?? null }
+  })
   res.json({ user: profile })
 }

@@ -16,6 +16,9 @@ web/      React single-page app
 - Discover: people ranked by mutual fit, with the exact skills each side could trade
 - Swipe (buttons, arrow keys or drag); a mutual like is a match
 - Matches page with contact details, shown only after a match
+- Chat between matched people (live-updating, unread badges, read receipts)
+- Sessions: propose a time, accept or decline, mark done; both sides can then leave a review
+- Ratings and reviews on public profiles
 - Light and dark themes, responsive layout
 
 ## Run locally
@@ -52,4 +55,10 @@ cd server && npm test       # matching algorithm + API (needs MongoDB running)
 | GET | `/users/:username` | public profile |
 | GET | `/discover` | ranked candidates |
 | POST | `/swipes` | `{ targetId, direction: "like" \| "pass" }` |
-| GET | `/matches` | your matches |
+| GET | `/matches` | your matches, with unread counts and last message |
+| GET, POST | `/matches/:id/messages` | read (marks as read) / send chat messages |
+| POST | `/matches/:id/sessions` | propose a session |
+| GET | `/sessions` | your sessions |
+| PATCH | `/sessions/:id` | `{ action: "accept" \| "decline" \| "cancel" \| "complete" }` |
+| POST | `/sessions/:id/review` | `{ rating: 1-5, comment }` after completion |
+| GET | `/summary` | unread messages and sessions awaiting your reply |

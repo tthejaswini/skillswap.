@@ -6,12 +6,12 @@ import { useToast } from '../components/Toast'
 import { Avatar } from '../components/Avatar'
 import { SkillList } from '../components/SkillChip'
 import { EmptyState, ErrorNote, Spinner } from '../components/ui'
-import type { MatchItem } from '../lib/types'
+import type { MatchSummary } from '../lib/types'
 
 export default function Matches() {
   const { user } = useAuth()
   const toast = useToast()
-  const [matches, setMatches] = useState<MatchItem[] | null>(null)
+  const [matches, setMatches] = useState<MatchSummary[] | null>(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -56,10 +56,19 @@ export default function Matches() {
                     <p className="text-xs text-slate-500">Matched {new Date(m.matchedAt).toLocaleDateString()}</p>
                   </div>
                   <div className="flex gap-2">
-                    <a href={`mailto:${u.email}`} className="btn-primary !py-2">Email</a>
+                    <Link to={`/chat/${m.id}`} className="btn-primary relative !py-2">
+                      Message
+                      {m.unread > 0 && <span className="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-bold">{m.unread}</span>}
+                    </Link>
+                    <a href={`mailto:${u.email}`} className="btn-secondary !py-2">Email</a>
                     <button onClick={() => copy(u.email)} className="btn-secondary !py-2">Copy</button>
                   </div>
                 </div>
+                {m.lastMessage && (
+                  <Link to={`/chat/${m.id}`} className="mt-4 block truncate rounded-xl bg-slate-100 px-4 py-2 text-sm text-slate-600 hover:bg-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800">
+                    <span className="font-semibold">{m.lastMessage.fromMe ? 'You: ' : `${u.name.split(' ')[0]}: `}</span>{m.lastMessage.text}
+                  </Link>
+                )}
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   <div>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">They can teach you</p>

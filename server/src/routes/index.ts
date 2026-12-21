@@ -8,6 +8,9 @@ import { listSkills } from '../controllers/skills'
 import { discover } from '../controllers/discover'
 import { swipe } from '../controllers/swipes'
 import { listMatches } from '../controllers/matches'
+import { listMessages, sendMessage } from '../controllers/messages'
+import { actOnSession, listSessions, proposeSession, summary } from '../controllers/sessions'
+import { createReview } from '../controllers/reviews'
 
 const router = Router()
 
@@ -35,5 +38,15 @@ router.get('/users/:username', optionalAuth, users.getByUsername)
 router.get('/discover', requireAuth, discover)
 router.post('/swipes', requireAuth, swipe)
 router.get('/matches', requireAuth, listMatches)
+
+router.get('/matches/:matchId/messages', requireAuth, listMessages)
+router.post('/matches/:matchId/messages', requireAuth, sendMessage)
+router.post('/matches/:matchId/sessions', requireAuth, proposeSession)
+
+router.get('/sessions', requireAuth, listSessions)
+router.patch('/sessions/:id', requireAuth, actOnSession)
+router.post('/sessions/:id/review', requireAuth, createReview)
+
+router.get('/summary', requireAuth, summary)
 
 export default router

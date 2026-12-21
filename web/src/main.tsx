@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import './index.css'
 import { AuthProvider } from './auth/AuthContext'
+import { SummaryProvider } from './auth/SummaryContext'
 import { ToastProvider } from './components/Toast'
 import { Layout, RequireAuth } from './components/Layout'
 import Landing from './pages/Landing'
@@ -11,6 +12,8 @@ import Register from './pages/Register'
 import Profile from './pages/Profile'
 import Discover from './pages/Discover'
 import Matches from './pages/Matches'
+import Chat from './pages/Chat'
+import Sessions from './pages/Sessions'
 import PublicProfile from './pages/PublicProfile'
 import About from './pages/About'
 import Contact from './pages/Contact'
@@ -20,6 +23,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <AuthProvider>
+        <SummaryProvider>
         <ToastProvider>
           <Routes>
             <Route element={<Layout />}>
@@ -32,12 +36,15 @@ createRoot(document.getElementById('root')!).render(
               <Route element={<RequireAuth />}>
                 <Route path="discover" element={<Discover />} />
                 <Route path="matches" element={<Matches />} />
+                <Route path="chat/:matchId" element={<Chat />} />
+                <Route path="sessions" element={<Sessions />} />
                 <Route path="profile" element={<Profile />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </ToastProvider>
+        </SummaryProvider>
       </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

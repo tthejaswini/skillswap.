@@ -1,4 +1,4 @@
-import type { Candidate, MatchItem, PublicUser, Self, Skill } from './types'
+import type { Candidate, ChatMessage, MatchSummary, PublicUser, ReviewItem, Self, SessionItem, Skill, Summary } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -32,9 +32,20 @@ export const api = {
   skills: () => request<{ skills: Skill[]; categories: string[] }>('/skills'),
   updateMe: (body: { name?: string; bio?: string; teach?: string[]; learn?: string[] }) =>
     request<{ user: Self }>('/users/me', { method: 'PATCH', body }),
-  profile: (username: string) => request<{ user: PublicUser & { email?: string } }>(`/users/${encodeURIComponent(username)}`),
+  profile: (username: string) =>
+    request<{ user: PublicUser & { email?: string; rating: { average: number | null; count: number }; reviews: ReviewItem[] } }>(`/users/${encodeURIComponent(username)}`),
   discover: () => request<{ candidates: Candidate[] }>('/discover?limit=30'),
   swipe: (targetId: string, direction: 'like' | 'pass') =>
     request<{ matched: boolean }>('/swipes', { method: 'POST', body: { targetId, direction } }),
-  matches: () => request<{ matches: MatchItem[] }>('/matches'),
+  matches: () => request<{ matches: MatchSummary[] }>('/matches'),
+  messages: (matchId: string) => request<{ messages: ChatMessage[] }>(`/matches/${matchId}/messages`),
+  sendMessage: (matchId: string, text: string) => request<{ message: ChatMessage }>(`/matches/${matchId}/messages`, { method: 'POST', body: { text } }),
+  sessions: () => request<{ sessions: SessionItem[] }>('/sessions'),
+  proposeSession: (matchId: string, body: { skillId: string; teacherId: string; startsAt: string; durationMin: number; note: string }) =>
+    request<{ session: SessionItem }>(`/matches/${matchId}/sessions`, { method: 'POST', body }),
+  actOnSession: (id: string, action: 'accept' | 'decline' | 'cancel' | 'complete') =>
+    request<{ session: SessionItem }>(`/sessions/${id}`, { method: 'PATCH', body: { action } }),
+  review: (sessionId: string, body: { rating: number; comment: string }) =>
+    request<{ review: { id: string } }>(`/sessions/${sessionId}/review`, { method: 'POST', body }),
+  summary: () => request<Summary>('/summary'),
 }

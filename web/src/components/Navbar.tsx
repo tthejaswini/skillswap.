@@ -3,6 +3,10 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Logo } from './Logo'
 import { Avatar } from './Avatar'
+import { useSummary } from '../auth/SummaryContext'
+
+const Badge = ({ n }: { n: number }) =>
+  n > 0 ? <span className="ml-1.5 rounded-full bg-accent-500 px-1.5 py-0.5 text-[11px] font-bold text-white" aria-label={`${n} new`}>{n}</span> : null
 
 function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
@@ -27,6 +31,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Navbar() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { unreadMessages, pendingSessions } = useSummary()
   const [open, setOpen] = useState(false)
 
   const handleLogout = async () => {
@@ -49,7 +54,8 @@ export function Navbar() {
           {user ? (
             <>
               <NavLink to="/discover" className={linkClass} onClick={close}>Discover</NavLink>
-              <NavLink to="/matches" className={linkClass} onClick={close}>Matches</NavLink>
+              <NavLink to="/matches" className={linkClass} onClick={close}>Matches<Badge n={unreadMessages} /></NavLink>
+              <NavLink to="/sessions" className={linkClass} onClick={close}>Sessions<Badge n={pendingSessions} /></NavLink>
               <NavLink to="/profile" className={linkClass} onClick={close}>
                 <span className="flex items-center gap-2"><Avatar name={user.name} size="sm" /> <span className="md:hidden lg:inline">Profile</span></span>
               </NavLink>
