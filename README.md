@@ -1,39 +1,55 @@
 # SkillSwap
 
-A peer-to-peer skill exchange app. List what you can teach and what you want to learn, swipe through
-people who fit, and match to trade skills.
+A peer-to-peer skill exchange. List what you can teach and what you want to learn, swipe through
+people whose skills fit yours, and match to trade skills.
 
-**Stack:** MongoDB, Express, React (Vite), Node.js, Tailwind CSS.
+**Stack:** MongoDB · Express 5 · React 19 (Vite) · TypeScript · Tailwind CSS 4
+
+```
+server/   REST API (TypeScript, Express, Mongoose) + tests
+web/      React single-page app
+```
 
 ## Features
-- Register / login (JWT in an httpOnly cookie, bcrypt password hashing)
-- Profile with skills you teach and skills you want to learn
-- Swipe to find partners; a mutual right-swipe is a match
-- Matches list, notifications, public profile pages (`/u/<username>`)
+- Register / login with an httpOnly session cookie and bcrypt-hashed passwords
+- Profile with a categorized skill picker: skills you teach, skills you want to learn
+- Discover: people ranked by mutual fit, with the exact skills each side could trade
+- Swipe (buttons, arrow keys or drag); a mutual like is a match
+- Matches page with contact details, shown only after a match
+- Light and dark themes, responsive layout
 
-## Setup
+## Run locally
 Requirements: Node.js 20+ and a running MongoDB.
 
 ```bash
-# backend
-cd backend
-cp .env.example .env      # then edit SECRET_KEY
+# 1. API  (http://localhost:4000)
+cd server
+cp .env.example .env        # set JWT_SECRET to a long random string
 npm install
-npm run seed              # 115 skills + 24 demo users (password: Demo@1234)
-npm run dev               # http://localhost:3000
+npm run seed                # 115 skills + 24 demo users
+npm run dev
 
-# frontend (second terminal)
-cd frontend
-cp .env.example .env
+# 2. Web app  (http://localhost:5173), in a second terminal
+cd web
 npm install
-npm run dev               # http://localhost:5173
+npm run dev
 ```
 
-## Configuration (`backend/.env`)
-| Variable | Purpose |
-|---|---|
-| `PORT` | API port (default 3000) |
-| `FRONTEND_URL` | Allowed CORS origin prefix, e.g. `http://localhost` |
-| `SECRET_KEY` | JWT signing secret |
-| `MONGO_URI` | MongoDB connection string (defaults to local) |
-| `ENABLE_ADMIN` | Set `true` to mount the `/admin` test routes (dev only) |
+Demo accounts: `aarav_n@skillswap.demo`, `diya_s@skillswap.demo`, ... all with password `Demo@1234`.
+
+## Tests
+```bash
+cd server && npm test       # matching algorithm + API (needs MongoDB running)
+```
+
+## API overview (`/api`)
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register`, `/auth/login`, `/auth/logout` | session |
+| GET | `/auth/me` | current user |
+| GET | `/skills?q=&category=` | skill catalogue |
+| PATCH | `/users/me` | update name, bio, teach, learn |
+| GET | `/users/:username` | public profile |
+| GET | `/discover` | ranked candidates |
+| POST | `/swipes` | `{ targetId, direction: "like" \| "pass" }` |
+| GET | `/matches` | your matches |

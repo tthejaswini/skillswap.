@@ -1,0 +1,161 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../lib/api'
+import { useAuth } from '../auth/AuthContext'
+import { useToast } from '../components/Toast'
+import { Avatar } from '../components/Avatar'
+import { SkillList } from '../components/SkillChip'
+import { EmptyState, ErrorNote, Spinner } from '../components/ui'
+import type { Candidate } from '../lib/types'
+
+type Dir = 'like' | 'pass'
+
+function CandidateCard({ c, leaving, onDecide, interactive }: { c: Candidate; leaving: Dir | null; onDecide: (d: Dir) => void; interactive: boolean }) {
+  const [dx, setDx] = useState(0)
+  const start = useRef<number | null>(null)
+
+  const down = (e: React.PointerEvent) => {
+    if (!interactive) return
+    start.current = e.clientX
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = (e: React.PointerEvent) => {
+    if (start.current !== null) setDx(e.clientX - start.current)
+  }
+  const up = () => {
+    if (start.current === null) return
+    start.current = null
+    if (Math.abs(dx) > 110) onDecide(dx > 0 ? 'like' : 'pass')
+    setDx(0)
+  }
+
+  const x = leaving ? (leaving === 'like' ? 700 : -700) : dx
+  const dragging = start.current !== null
+  const tint = x > 40 ? 'ring-4 ring-emerald-400' : x < -40 ? 'ring-4 ring-rose-400' : ''
+
+  return (
+    <div
+      onPointerDown={down}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      style={{ transform: `translateX(${x}px) rotate(${x / 25}deg)`, transition: dragging ? 'none' : 'transform 0.25s ease, opacity 0.25s', opacity: leaving ? 0 : 1, touchAction: 'pan-y' }}
+      className={`card absolute inset-0 flex select-none flex-col overflow-y-auto p-6 shadow-xl ${tint} ${interactive ? 'cursor-grab active:cursor-grabbing' : ''}`}
+    >
+      <div className="flex items-center gap-4">
+        <Avatar name={c.name} size="lg" />
+        <div className="min-w-0">
+          <h2 className="truncate text-xl font-bold">{c.name}</h2>
+          <Link to={`/u/${c.username}`} className="text-sm text-brand-600 hover:underline dark:text-brand-400" onPointerDown={(e) => e.stopPropagation()}>
+            @{c.username}
+          </Link>
+        </div>
+        {c.fit.mutual && (
+          <span className="ml-auto shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Two-way swap</span>
+        )}
+      </div>
+
+      {c.bio && <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{c.bio}</p>}
+
+      <div className="mt-5 space-y-4">
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.fit.theyTeachMe.length ? 'They can teach you' : 'They teach'}</p>
+          <SkillList skills={c.fit.theyTeachMe.length ? c.fit.theyTeachMe : c.teach} />
+        </div>
+        <div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.fit.iTeachThem.length ? 'You can teach them' : 'They want to learn'}</p>
+          <SkillList skills={c.fit.iTeachThem.length ? c.fit.iTeachThem : c.learn} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function Discover() {
+  const { user } = useAuth()
+  const toast = useToast()
+  const [deck, setDeck] = useState<Candidate[] | null>(null)
+  const [error, setError] = useState('')
+  const [leaving, setLeaving] = useState<Dir | null>(null)
+  const [matched, setMatched] = useState<Candidate | null>(null)
+
+  useEffect(() => {
+    api.discover().then((r) => setDeck(r.candidates)).catch((e) => setError(e.message))
+  }, [])
+
+  const decide = useCallback(
+    (direction: Dir) => {
+      if (!deck?.length || leaving || matched) return
+      const target = deck[0]
+      setLeaving(direction)
+      setTimeout(async () => {
+        setDeck((d) => d?.slice(1) ?? [])
+        setLeaving(null)
+        try {
+          const r = await api.swipe(target.id, direction)
+          if (r.matched) setMatched(target)
+        } catch (e) {
+          toast((e as Error).message, 'error')
+        }
+      }, 250)
+    },
+    [deck, leaving, matched, toast],
+  )
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') decide('like')
+      if (e.key === 'ArrowLeft') decide('pass')
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [decide])
+
+  if (error) return <div className="page"><ErrorNote>{error}</ErrorNote></div>
+  if (!deck) return <Spinner label="Finding your people" />
+
+  const noSkills = !user || (user.teach.length === 0 && user.learn.length === 0)
+
+  return (
+    <div className="page max-w-xl">
+      <h1 className="page-title text-center">Discover</h1>
+      <p className="mt-2 text-center text-slate-600 dark:text-slate-400">Swipe right to connect, left to pass. Arrow keys work too.</p>
+
+      {deck.length === 0 ? (
+        <div className="mt-10">
+          <EmptyState
+            title={noSkills ? 'Add your skills first' : 'You’re all caught up'}
+            text={noSkills ? 'We need to know what you can teach and want to learn before we can find your people.' : 'No new people right now. Add more skills to widen your matches, or check back later.'}
+            action={<Link to="/profile" className="btn-primary">{noSkills ? 'Set up my profile' : 'Edit my skills'}</Link>}
+          />
+        </div>
+      ) : (
+        <>
+          <div className="relative mx-auto mt-8 h-[28rem] w-full">
+            {deck[1] && <div className="card absolute inset-0 scale-95 opacity-60" aria-hidden="true" />}
+            <CandidateCard key={deck[0].id} c={deck[0]} leaving={leaving} onDecide={decide} interactive={!leaving} />
+          </div>
+          <div className="mt-6 flex items-center justify-center gap-6">
+            <button onClick={() => decide('pass')} className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-400 bg-white text-2xl text-rose-500 shadow transition hover:bg-rose-50 active:scale-95 dark:bg-slate-900 dark:hover:bg-rose-500/10" aria-label="Pass">✕</button>
+            <button onClick={() => decide('like')} className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500 text-2xl text-white shadow-lg transition hover:bg-emerald-600 active:scale-95" aria-label="Connect">♥</button>
+          </div>
+          <p className="mt-4 text-center text-sm text-slate-500">{deck.length} {deck.length === 1 ? 'person' : 'people'} left</p>
+        </>
+      )}
+
+      {matched && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-label="New match">
+          <div className="card w-full max-w-sm p-8 text-center">
+            <p className="text-5xl">🎉</p>
+            <h2 className="mt-3 text-2xl font-extrabold">It’s a match!</h2>
+            <p className="mt-2 text-slate-600 dark:text-slate-400">You and <strong>{matched.name}</strong> both want to swap skills.</p>
+            <div className="mt-6 flex flex-col gap-3">
+              <Link to="/matches" className="btn-primary">See my matches</Link>
+              <button className="btn-secondary" onClick={() => setMatched(null)}>Keep swiping</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
