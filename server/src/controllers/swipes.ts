@@ -34,3 +34,9 @@ export async function swipe(req: Request, res: Response) {
   await Match.updateOne({ pairKey }, { $setOnInsert: { users: [me, targetId], pairKey } }, { upsert: true })
   res.json({ matched: true })
 }
+
+/** Bring back everyone the user passed on (likes and matches are untouched). */
+export async function resetPasses(req: Request, res: Response) {
+  const r = await Swipe.deleteMany({ from: req.userId, direction: 'pass' })
+  res.json({ restored: r.deletedCount ?? 0 })
+}

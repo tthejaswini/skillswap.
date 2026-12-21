@@ -42,7 +42,7 @@
 
 @layer base {
   html { scroll-behavior: smooth; font-size: 106.25%; }
-  body { font-feature-settings: 'cv11', 'ss01'; @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; }
+  body { font-feature-settings: "cv11", "ss01"; @apply bg-[#f7f7fd] font-sans text-slate-900 antialiased dark:bg-[#0b0d17] dark:text-slate-100; }
   h1, h2, h3, h4 { font-family: var(--font-display); }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
   ::selection { @apply bg-brand-200 text-brand-900; }
@@ -61,6 +61,8 @@
   .card-hover { @apply transition duration-300 hover:-translate-y-1 hover:shadow-lift; }
   .input { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100; }
   .label { @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300; }
+  .btn:active { transform: scale(0.97); }
+  .card-hover { transition: transform .2s ease, box-shadow .2s ease; }
   .page { @apply mx-auto w-full max-w-6xl px-4 py-10 sm:px-6; }
   .page-title { @apply text-3xl font-extrabold tracking-tight sm:text-4xl; }
   .eyebrow { @apply text-xs font-bold uppercase tracking-[0.16em] text-brand-600 dark:text-brand-400; }

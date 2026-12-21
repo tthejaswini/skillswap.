@@ -66,10 +66,10 @@ export function Footer() {
 
 /** Compact footer for pages that fit one window: brand on the left, clear links on the right. */
 export function FooterSlim() {
-  const link = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300'
+  const link = 'inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1.5 text-sm font-semibold sm:px-3 sm:text-[15px] text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300'
   return (
     <footer className="h-16 border-t border-slate-200 bg-white/70 dark:border-slate-800 dark:bg-slate-900/50">
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-center gap-1 px-2 sm:gap-4 sm:px-6">
         <nav className="flex items-center gap-1" aria-label="Footer">
           <Link to="/about" className={link}><Sparkles className="h-4 w-4" aria-hidden="true" />How it works</Link>
           <Link to="/people" className={link}><Search className="h-4 w-4" aria-hidden="true" />Explore</Link>

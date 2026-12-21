@@ -6,7 +6,7 @@ import * as auth from '../controllers/auth'
 import * as users from '../controllers/users'
 import { listSkills } from '../controllers/skills'
 import { discover } from '../controllers/discover'
-import { swipe } from '../controllers/swipes'
+import { resetPasses, swipe } from '../controllers/swipes'
 import { listMatches } from '../controllers/matches'
 import { listMessages, sendMessage } from '../controllers/messages'
 import { actOnSession, listSessions, proposeSession, setMeetingLink, summary } from '../controllers/sessions'
@@ -52,6 +52,7 @@ router.get('/users/:username', optionalAuth, users.getByUsername)
 
 router.get('/discover', requireAuth, discover)
 router.post('/swipes', requireAuth, swipe)
+router.delete('/swipes/passes', requireAuth, resetPasses)
 router.get('/matches', requireAuth, listMatches)
 
 router.get('/matches/:matchId/messages', requireAuth, listMessages)

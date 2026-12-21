@@ -32,6 +32,14 @@ export async function discover(req: Request, res: Response) {
     .sort((a, b) => b.fit.score - a.fit.score)
     .slice(0, limit)
 
+  // Not enough skill matches? Fill the deck with other people so Discover is rarely empty.
+  // They rank last and show no "fit", so the card just lists what they teach.
+  if (ranked.length < limit) {
+    const taken = [...ranked.map(({ c }) => c._id), ...swiped, me._id]
+    const others = await User.find({ _id: { $nin: taken } }).sort({ createdAt: -1 }).limit(limit - ranked.length).populate('teach learn')
+    for (const c of others) ranked.push({ c, fit: { score: 0, mutual: false, theyTeachMe: [], iTeachThem: [] } })
+  }
+
   const nameOf = new Map<string, ReturnType<typeof serializeSkill>>()
   for (const { c } of ranked) for (const s of [...c.teach, ...c.learn]) nameOf.set(String((s as { _id: unknown })._id), serializeSkill(s as never))
   const pick = (ids: string[]) => ids.map((id) => nameOf.get(id)).filter(Boolean)

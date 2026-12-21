@@ -78,6 +78,7 @@ const STEPS: { key: string; title: string; caption: string; Icon: LucideIcon; bo
 export function HeroDemo() {
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [tilt, setTilt] = useState({ x: 0, y: 0 })
 
   useEffect(() => {
     if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -87,7 +88,16 @@ export function HeroDemo() {
 
   const step = STEPS[i]
   return (
-    <div className="card relative overflow-hidden shadow-lift" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <div
+      className="card relative overflow-hidden shadow-lift transition-transform duration-200 ease-out will-change-transform"
+      style={{ transform: `perspective(900px) rotateX(${tilt.y}deg) rotateY(${tilt.x}deg)` }}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => { setPaused(false); setTilt({ x: 0, y: 0 }) }}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect()
+        setTilt({ x: ((e.clientX - r.left) / r.width - 0.5) * 6, y: -((e.clientY - r.top) / r.height - 0.5) * 6 })
+      }}
+    >
       <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
         <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
         

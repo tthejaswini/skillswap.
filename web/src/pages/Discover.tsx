@@ -115,27 +115,45 @@ export default function Discover() {
   if (error) return <div className="page"><ErrorNote>{error}</ErrorNote></div>
   if (!deck) return <Spinner label="Finding your people" />
 
+  const bringBack = async () => {
+    await api.resetPasses()
+    setDeck(null)
+    api.discover().then((r) => setDeck(r.candidates)).catch((e) => setError((e as Error).message))
+  }
+
   const noSkills = !user || (user.teach.length === 0 && user.learn.length === 0)
 
   return (
     <div className="page max-w-xl !py-4">
       <div className="[@media(max-height:700px)]:hidden">
       <p className="eyebrow text-center">Discover</p>
-      <h1 className="page-title mt-1 text-center">Your best fits, ranked</h1>
-      <p className="mt-2 text-center text-slate-600 dark:text-slate-400 [@media(max-height:760px)]:hidden">Swipe right to connect, left to pass. Arrow keys work too.</p>
+      <h1 className="page-title mt-1 text-center !text-2xl sm:!text-4xl">Your best fits, ranked</h1>
+      <p className="mt-2 hidden text-center text-slate-600 dark:text-slate-400 sm:block [@media(max-height:760px)]:!hidden">Swipe right to connect, left to pass. Arrow keys work too.</p>
       </div>
 
       {deck.length === 0 ? (
-        <div className="mt-10">
+        <div className="mt-8">
           <EmptyState
-            title={noSkills ? 'Add your skills first' : 'You’re all caught up'}
-            text={noSkills ? 'We need to know what you can teach and want to learn before we can find your people.' : 'No new people right now. Add more skills to widen your matches, or check back later.'}
-            action={<Link to="/profile" className="btn-primary">{noSkills ? 'Set up my profile' : 'Edit my skills'}</Link>}
+            title={noSkills ? 'Add your skills first' : 'You’ve seen everyone for now'}
+            text={noSkills
+              ? 'Discover shows people whose skills fit yours. Tell us what you can teach and want to learn, and we’ll line them up.'
+              : 'Discover shows people one by one so you can connect or pass. You’ve been through the whole list. Bring back the people you passed, browse everyone, or add more skills to widen your fit.'}
+            action={
+              <div className="flex flex-wrap justify-center gap-3">
+                {noSkills ? <Link to="/profile" className="btn-primary">Set up my profile</Link> : (
+                  <>
+                    <button className="btn-primary" onClick={bringBack}>Bring back people I passed</button>
+                    <Link to="/people" className="btn-secondary">Explore everyone</Link>
+                    <Link to="/profile" className="btn-secondary">Edit my skills</Link>
+                  </>
+                )}
+              </div>
+            }
           />
         </div>
       ) : (
         <>
-          <div className="relative mx-auto mt-6 h-[min(32rem,calc(100dvh-29rem))] min-h-[15rem] w-full">
+          <div className="relative mx-auto mt-6 h-[min(32rem,calc(100dvh-19rem))] sm:h-[min(32rem,calc(100dvh-29rem))] min-h-[15rem] w-full">
             {deck[1] && <div className="card absolute inset-0 scale-95 opacity-60" aria-hidden="true" />}
             <CandidateCard key={deck[0].id} c={deck[0]} leaving={leaving} onDecide={decide} interactive={!leaving} />
           </div>

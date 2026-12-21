@@ -56,6 +56,7 @@ export const api = {
     if (params.limit) qs.set('limit', String(params.limit))
     return request<{ people: DirectoryPerson[]; total: number }>(`/people?${qs}`)
   },
+  resetPasses: () => request<{ restored: number }>('/swipes/passes', { method: 'DELETE' }),
   stats: () => request<SiteStats>('/stats'),
   questions: () => request<{ questions: CommunityQuestion[] }>('/questions'),
   ask: (text: string) => request<{ question: CommunityQuestion; duplicate: boolean }>('/questions', { method: 'POST', body: { text } }),
