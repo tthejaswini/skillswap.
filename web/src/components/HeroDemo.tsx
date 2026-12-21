@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowLeftRight, CalendarDays, MessageCircle, PenLine, Star, Video, Handshake, type LucideIcon } from 'lucide-react'
+import { ArrowLeftRight, Sparkles, CalendarDays, MessageCircle, PenLine, Star, Video, Handshake, type LucideIcon } from 'lucide-react'
 import { Avatar } from './Avatar'
 import { SkillChip } from './SkillChip'
+import { SwapScene } from './Illustrations'
 
 const sk = (name: string, category: string) => ({ id: name, name, category })
 
@@ -14,6 +15,11 @@ function Bubble({ mine, children }: { mine?: boolean; children: ReactNode }) {
 }
 
 const STEPS: { key: string; title: string; caption: string; Icon: LucideIcon; body: ReactNode }[] = [
+  {
+    key: 'idea', title: 'The idea', Icon: Sparkles,
+    caption: 'No fees. You teach one thing, you learn another.',
+    body: <SwapScene className="mx-auto w-full max-w-[22rem]" />,
+  },
   {
     key: 'skills', title: 'Add skills', Icon: PenLine,
     caption: 'List what you can teach and what you want to learn.',
@@ -86,7 +92,7 @@ export function HeroDemo() {
         <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
         <span className="ml-3 text-xs font-semibold text-slate-500">How SkillSwap works</span>
       </div>
-      <div role="tablist" aria-label="Steps" className="grid grid-cols-4 border-b border-slate-200 dark:border-slate-800">
+      <div role="tablist" aria-label="Steps" className="grid grid-cols-5 border-b border-slate-200 dark:border-slate-800">
         {STEPS.map((s, n) => (
           <button key={s.key} role="tab" aria-selected={n === i} onClick={() => { setI(n); setPaused(true) }}
             className={`relative flex flex-col items-center gap-1 px-1 py-2.5 text-[11px] font-semibold transition sm:text-xs ${n === i ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'}`}>

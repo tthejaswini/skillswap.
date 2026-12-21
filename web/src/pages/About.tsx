@@ -1,3 +1,4 @@
+import { MeetScene } from '../components/Illustrations'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Gift, Handshake, MessageCircle, PenLine, ShieldCheck, Sparkles, Star, Target, Video, type LucideIcon } from 'lucide-react'
@@ -130,16 +131,19 @@ export function AboutJoin() {
   const { user } = useAuth()
   return (
     <Shell step={2}>
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 px-6 py-[7vh] text-center text-white sm:px-14">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 px-6 py-[6vh] text-center text-white sm:px-14 md:grid md:grid-cols-[1.2fr_1fr] md:items-center md:gap-8 md:text-left">
+        <div>
         <div className="pointer-events-none absolute -left-10 -top-10 h-56 w-56 rounded-full bg-accent-500/30 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-16 -right-10 h-64 w-64 rounded-full bg-brand-300/30 blur-3xl" />
         <p className="relative text-xs font-bold uppercase tracking-[0.16em] text-brand-200">Get started</p>
         <h1 className="relative mt-2 text-[clamp(1.9rem,5vh+0.5rem,3rem)] font-extrabold tracking-tight">Ready to trade a skill?</h1>
-        <p className="relative mx-auto mt-3 max-w-md text-brand-100">Create your profile in a minute and see who you match with today.</p>
-        <div className="relative mt-[4vh] flex flex-wrap justify-center gap-3">
+        <p className="relative mx-auto mt-3 max-w-md text-brand-100 md:mx-0">Create your profile in a minute and see who you match with today.</p>
+        <div className="relative mt-[4vh] flex flex-wrap justify-center gap-3 md:justify-start">
           <Link to={user ? '/dashboard' : '/register'} className="btn-accent btn-lg">{user ? 'Go to my dashboard' : 'Create my profile'}</Link>
           <Link to="/people" className="btn btn-lg bg-white/15 text-white hover:bg-white/25">Browse people</Link>
         </div>
+        </div>
+        <MeetScene className="relative mx-auto hidden w-full max-w-xs md:block [@media(max-height:700px)]:max-w-[14rem]" />
       </div>
     </Shell>
   )
