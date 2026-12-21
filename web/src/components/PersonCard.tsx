@@ -26,9 +26,7 @@ export function PersonCard({ person: p, loggedIn, busy, onConnect, style }: Prop
           <p className="mt-0.5 text-xs">
             {p.rating.count > 0 && p.rating.average !== null ? (
               <><Stars value={p.rating.average} size="h-3.5 w-3.5" /> <span className="font-semibold">{p.rating.average}</span> <span className="text-slate-500">({p.rating.count})</span></>
-            ) : (
-              <span className="text-slate-400">New member</span>
-            )}
+            ) : null}
           </p>
         </div>
         {fitLabel && (
