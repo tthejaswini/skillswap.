@@ -1,6 +1,10 @@
-import { ArrowUp, ArrowUpRight, Compass, Handshake, Heart, Mail, MessageCircle, Search, Sparkles, UserRound, Video, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUp, ArrowUpRight, Compass, Handshake, Heart, Mail, MessageCircle, Search, Sparkles, UserRound, Video, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+
+// When served under theja.win/projects/skillswap/, offer a way back to the portfolio.
+const HOSTED = import.meta.env.BASE_URL !== '/'
+const PROJECTS_URL = 'https://theja.win/projects/'
 
 type Item = { to: string; label: string; Icon: LucideIcon }
 
@@ -55,6 +59,11 @@ export function Footer() {
       <div className="relative border-t border-slate-200 dark:border-slate-800">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 text-xs text-slate-500 sm:px-6">
           <p className="flex items-center gap-1.5">© {new Date().getFullYear()} SkillSwap · Made with <Heart className="h-3.5 w-3.5 fill-accent-500 text-accent-500" aria-label="love" /> for learners</p>
+          {HOSTED && (
+            <a href={PROJECTS_URL} className="inline-flex items-center gap-1.5 font-semibold text-slate-600 transition hover:text-brand-600 dark:text-slate-400">
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All projects on theja.win
+            </a>
+          )}
           <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="group inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 font-semibold text-slate-600 transition hover:border-brand-300 hover:text-brand-600 dark:border-slate-700 dark:text-slate-400">
             Back to top <ArrowUp className="h-3.5 w-3.5 transition group-hover:-translate-y-0.5" aria-hidden="true" />
           </button>
@@ -74,6 +83,7 @@ export function FooterSlim() {
           <Link to="/about" className={link}><Sparkles className="h-4 w-4" aria-hidden="true" />How it works</Link>
           <Link to="/people" className={link}><Search className="h-4 w-4" aria-hidden="true" />Explore</Link>
           <Link to="/contact" className={link}><Mail className="h-4 w-4" aria-hidden="true" />Contact</Link>
+          {HOSTED && <a href={PROJECTS_URL} className={link}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Projects</a>}
         </nav>
       </div>
     </footer>
