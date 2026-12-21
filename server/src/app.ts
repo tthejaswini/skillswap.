@@ -20,6 +20,13 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 
+  // API answers are personal and must never be cached by the browser or a proxy
+  const noStore: express.RequestHandler = (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store')
+    next()
+  }
+  app.use('/api', noStore)
+  if (base) app.use(`${base}/api`, noStore)
   app.use('/api', routes)
   app.use('/api', notFoundHandler)
   if (base) {

@@ -1,5 +1,7 @@
 import type { Candidate, CommunityQuestion, DirectoryPerson, SiteStats, ChatMessage, MatchSummary, PublicUser, ReviewItem, Self, SessionItem, Skill, Summary } from './types'
 
+export const SESSION_EXPIRED = 'skillswap:session-expired'
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
     super(message)
@@ -8,17 +10,25 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response
+  // the free host can take ~30s to wake up: wait for it, but not forever
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), 45_000)
   try {
     res = await fetch(`${import.meta.env.BASE_URL}api${path}`, {
       method: options.method ?? 'GET',
       credentials: 'include',
       headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
       body: options.body ? JSON.stringify(options.body) : undefined,
+      signal: ctl.signal,
     })
   } catch {
-    throw new ApiError(0, 'Cannot reach the server. Is it running?')
+    throw new ApiError(0, ctl.signal.aborted ? 'The server is taking too long to answer. Please try again.' : 'Cannot reach the server. Check your connection and try again.')
+  } finally {
+    clearTimeout(timer)
   }
   const data = await res.json().catch(() => ({}))
+  // a session that expires while you are using the app sends you back to log in
+  if (res.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event(SESSION_EXPIRED))
   if (!res.ok) throw new ApiError(res.status, data.error ?? 'Something went wrong')
   return data as T
 }

@@ -67,6 +67,8 @@ Once you can follow this path, you can follow any feature.
 
 **Validation.** `zod` checks input on the server. The frontend can be bypassed, so the server must never trust it.
 
+**Hardening.** A working app is not yet a safe one. Look at `server/tests/hardening.test.ts`: each test is a way a stranger (or a bug) could misuse the API, and the test proves it gets a clear 4xx instead of a crash. Notice the login code compares the password against a dummy hash when the email is unknown, so an attacker can't learn which emails exist from the response time.
+
 **Tailwind CSS.** Styling is done with small classes in the markup, like `rounded-xl p-4`. The brand colours and fonts are defined once in `index.css`.
 
 ## 5. Running it

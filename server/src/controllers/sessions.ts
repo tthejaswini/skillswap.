@@ -1,5 +1,6 @@
 import { Request, Response } from 'express'
 import { z } from 'zod'
+import { isValidObjectId } from 'mongoose'
 import { Session, DURATIONS } from '../models/session'
 import { Review } from '../models/review'
 import { User } from '../models/user'
@@ -26,9 +27,9 @@ const meetingUrl = z
 
 const proposeSchema = z.object({
   meetingUrl: meetingUrl.optional().default(''),
-  skillId: z.string().min(1),
-  teacherId: z.string().min(1),
-  startsAt: z.coerce.date(),
+  skillId: z.string().refine(isValidObjectId, 'Invalid skill'),
+  teacherId: z.string().refine(isValidObjectId, 'Invalid teacher'),
+  startsAt: z.coerce.date().refine((d) => d.getTime() < Date.now() + 365 * 24 * 3600 * 1000, 'Pick a time within the next year'),
   durationMin: z.number().int().refine((n) => (DURATIONS as readonly number[]).includes(n), 'Choose 30, 45, 60 or 90 minutes'),
   note: z.string().trim().max(300).optional().default(''),
 })
@@ -53,6 +54,10 @@ export async function proposeSession(req: Request, res: Response) {
 
   if (![me, otherId].includes(data.teacherId)) throw badRequest('The teacher must be one of the two of you')
   if (data.startsAt.getTime() < Date.now() + 5 * 60 * 1000) throw badRequest('Pick a time in the future')
+
+  // keep one conversation from piling up unanswered proposals
+  const open = await Session.countDocuments({ match: match._id, status: { $in: ['proposed', 'accepted'] } })
+  if (open >= 10) throw conflict('You already have 10 upcoming sessions with this person. Finish or cancel one first.')
 
   const teacher = await User.findById(data.teacherId)
   if (!teacher || !teacher.teach.map(String).includes(data.skillId)) throw badRequest('That person does not teach this skill')

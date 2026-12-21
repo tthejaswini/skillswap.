@@ -10,7 +10,7 @@ fair swap.
 **Stack:** MongoDB · Express 5 · React 19 (Vite) · TypeScript · Tailwind CSS 4
 
 ```
-server/   REST API (TypeScript, Express, Mongoose) + 39 tests
+server/   REST API (TypeScript, Express, Mongoose) + 49 tests
 web/      React single-page app
 ```
 
@@ -41,6 +41,10 @@ web/      React single-page app
 - Every input is validated with zod; auth and write routes are rate limited
 - Security headers via helmet, and a CORS allow-list
 - Contact details are only returned to matched users
+- Bad requests get a 4xx, never a 500: malformed JSON, oversized bodies and invalid ids are all handled
+- Per-person rate limits on messages, swipes and session changes; at most 10 open sessions per conversation
+- Login takes the same time and gives the same message whether or not the email exists
+- API responses are sent `no-store`; `/api/health` reports the database; the server shuts down gracefully
 
 ## Project layout
 ```

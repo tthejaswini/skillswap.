@@ -22,13 +22,13 @@ export const cookieOptions = {
   maxAge: WEEK_MS,
 }
 
-export const signToken = (userId: string) => jwt.sign({ sub: userId }, env.JWT_SECRET, { expiresIn: '7d' })
+export const signToken = (userId: string) => jwt.sign({ sub: userId }, env.JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' })
 
 export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   const token = req.cookies?.[COOKIE_NAME]
   if (!token) throw unauthorized()
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET) as { sub: string }
+    const payload = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as { sub: string }
     req.userId = payload.sub
     next()
   } catch {
@@ -41,7 +41,7 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction) {
   const token = req.cookies?.[COOKIE_NAME]
   if (token) {
     try {
-      req.userId = (jwt.verify(token, env.JWT_SECRET) as { sub: string }).sub
+      req.userId = (jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as { sub: string }).sub
     } catch {
       /* invalid or expired: treat as anonymous */
     }

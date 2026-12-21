@@ -22,6 +22,8 @@ const loginSchema = z.object({
   password: z.string().min(1),
 })
 
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10)
+
 export async function register(req: Request, res: Response) {
   const data = registerSchema.parse(req.body)
   if (await User.exists({ email: data.email })) throw conflict('That email is already registered')
@@ -37,7 +39,8 @@ export async function register(req: Request, res: Response) {
 export async function login(req: Request, res: Response) {
   const data = loginSchema.parse(req.body)
   const user = await User.findOne({ email: data.email }).select('+passwordHash').populate('teach learn')
-  const ok = user ? await bcrypt.compare(data.password, user.passwordHash) : false
+  // always run a hash comparison so response time doesn't reveal whether the email exists
+  const ok = await bcrypt.compare(data.password, user?.passwordHash ?? DUMMY_HASH)
   if (!user || !ok) throw unauthorized('Incorrect email or password')
 
   res.cookie(COOKIE_NAME, signToken(String(user._id)), cookieOptions)

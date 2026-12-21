@@ -13,7 +13,7 @@ const idOf = (s: unknown) => String((s as { _id: unknown })._id)
 
 /** Public directory: browse and search people. Extra info (fit, status) appears when logged in. */
 export async function listPeople(req: Request, res: Response) {
-  const limit = Math.min(Number(req.query.limit) || 24, 60)
+  const limit = Math.min(Math.max(Math.floor(Number(req.query.limit)) || 24, 1), 60)
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 50) : ''
   const category = typeof req.query.category === 'string' ? req.query.category : ''
 

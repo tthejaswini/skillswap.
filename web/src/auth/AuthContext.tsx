@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api } from '../lib/api'
+import { api, SESSION_EXPIRED } from '../lib/api'
 import type { Self } from '../lib/types'
 
 interface AuthState {
@@ -19,6 +19,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     api.me().then((r) => setUser(r.user)).catch(() => setUser(null)).finally(() => setLoading(false))
+  }, [])
+
+  useEffect(() => {
+    const expired = () => setUser(null)
+    window.addEventListener(SESSION_EXPIRED, expired)
+    return () => window.removeEventListener(SESSION_EXPIRED, expired)
   }, [])
 
   const login = useCallback(async (email: string, password: string) => setUser((await api.login({ email, password })).user), [])
