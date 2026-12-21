@@ -8,9 +8,12 @@ const schema = z.object({
   JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters'),
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
   // Demo users like you back, reply to chat and accept sessions. For demos only; defaults to on in development.
+  // Serve the site under a sub-path, e.g. /projects/skillswap (leave empty to serve at the root)
+  BASE_PATH: z.string().optional(),
   DEMO_BOTS: z.enum(['true', 'false']).optional(),
 })
 
 const parsed = schema.parse(process.env)
-export const env = { ...parsed, DEMO_BOTS: parsed.DEMO_BOTS ? parsed.DEMO_BOTS === 'true' : parsed.NODE_ENV === 'development' }
+const basePath = (parsed.BASE_PATH ?? '').trim().replace(/\/+$/, '')
+export const env = { ...parsed, BASE_PATH: basePath && !basePath.startsWith('/') ? `/${basePath}` : basePath, DEMO_BOTS: parsed.DEMO_BOTS ? parsed.DEMO_BOTS === 'true' : parsed.NODE_ENV === 'development' }
 export const isProd = env.NODE_ENV === 'production'

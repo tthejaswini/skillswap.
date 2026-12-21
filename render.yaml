@@ -12,6 +12,10 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      - key: BASE_PATH
+        value: /projects/skillswap   # the site lives at theja.win/projects/skillswap
+      - key: VITE_BASE_PATH
+        value: /projects/skillswap/  # same path, with a trailing slash, used when building the website
       - key: DEMO_BOTS
         value: "false"
       - key: MONGO_URI

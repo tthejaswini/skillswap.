@@ -9,7 +9,7 @@ export class ApiError extends Error {
 async function request<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
   let res: Response
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${import.meta.env.BASE_URL}api${path}`, {
       method: options.method ?? 'GET',
       credentials: 'include',
       headers: options.body ? { 'Content-Type': 'application/json' } : undefined,

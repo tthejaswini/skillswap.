@@ -18,6 +18,7 @@ export const cookieOptions = {
   httpOnly: true,
   sameSite: 'lax' as const,
   secure: isProd,
+  path: env.BASE_PATH || '/', // when hosted under a sub-path, the cookie must not leak to the rest of the domain
   maxAge: WEEK_MS,
 }
 

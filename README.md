@@ -84,3 +84,19 @@ One service runs everything: in production the Express server also serves the bu
 4. Deploy. On start the app loads the 115 skills automatically (`npm run seed:prod`). Demo users and demo bots are off in production.
 
 Notes: the free Render plan sleeps after 15 minutes idle, so the first visit afterwards takes about 30 seconds. `JWT_SECRET` is generated for you; never commit a real `.env`.
+
+### Hosting under a path (theja.win/projects/skillswap)
+
+Set `BASE_PATH=/projects/skillswap` (server) and `VITE_BASE_PATH=/projects/skillswap/` (used when building the website); `render.yaml` already does. Then in Cloudflare create a Worker with a route `theja.win/projects/skillswap*` that forwards to the Render address:
+
+```js
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    url.hostname = "YOUR-SERVICE.onrender.com";
+    return fetch(new Request(url, request));
+  },
+};
+```
+
+The login cookie is limited to that path, so it never reaches the rest of the domain.
