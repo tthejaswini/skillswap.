@@ -36,6 +36,7 @@ interface SessionLike {
   startsAt: Date
   durationMin: number
   note?: string | null
+  meetingUrl?: string | null
   status: string
 }
 
@@ -51,6 +52,7 @@ export const serializeSession = (s: SessionLike, me: string, reviewedByMe: boole
   startsAt: s.startsAt,
   durationMin: s.durationMin,
   note: s.note ?? '',
+  meetingUrl: s.meetingUrl ?? '',
   status: s.status,
   proposedByMe: String(s.proposer) === me,
   reviewedByMe,

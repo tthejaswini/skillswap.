@@ -133,3 +133,26 @@ describe('reviews', () => {
     expect(sessions.find((s: { id: string }) => s.id === sessionId).reviewedByMe).toBe(true)
   })
 })
+
+describe('meeting links', () => {
+  const when = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString()
+  const base = () => ({ skillId: guitar, teacherId: idB, startsAt: when(), durationMin: 30 })
+
+  it('accepts https links on proposal and rejects unsafe ones', async () => {
+    expect((await A.post(`/api/matches/${matchId}/sessions`).send({ ...base(), meetingUrl: 'http://insecure.example' })).status).toBe(400)
+    expect((await A.post(`/api/matches/${matchId}/sessions`).send({ ...base(), meetingUrl: 'javascript:alert(1)' })).status).toBe(400)
+    const ok = await A.post(`/api/matches/${matchId}/sessions`).send({ ...base(), meetingUrl: 'https://meet.google.com/abc-defg-hij' })
+    expect(ok.status).toBe(201)
+    expect(ok.body.session.meetingUrl).toBe('https://meet.google.com/abc-defg-hij')
+  })
+
+  it('lets either person add or change the link later, but not on finished sessions or for strangers', async () => {
+    const id = (await A.post(`/api/matches/${matchId}/sessions`).send(base())).body.session.id
+    expect((await A.get('/api/sessions')).body.sessions.find((s: { id: string }) => s.id === id).meetingUrl).toBe('')
+    const set = await B.put(`/api/sessions/${id}/meeting`).send({ meetingUrl: 'https://zoom.us/j/123' })
+    expect(set.body.session.meetingUrl).toBe('https://zoom.us/j/123')
+    expect((await B.put(`/api/sessions/${id}/meeting`).send({ meetingUrl: 'ftp://nope' })).status).toBe(400)
+    expect((await C.put(`/api/sessions/${id}/meeting`).send({ meetingUrl: 'https://zoom.us/j/1' })).status).toBe(404)
+    expect((await B.put(`/api/sessions/${sessionId}/meeting`).send({ meetingUrl: 'https://zoom.us/j/1' })).status).toBe(409) // completed
+  })
+})

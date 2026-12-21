@@ -7,6 +7,7 @@ import { useToast } from '../components/Toast'
 import { Avatar } from '../components/Avatar'
 import { SessionCard } from '../components/SessionCard'
 import { Spinner } from '../components/ui'
+import { CreateMeetHint } from '../components/MeetLink'
 import type { ChatMessage, MatchSummary, SessionItem } from '../lib/types'
 import NotFound from './NotFound'
 
@@ -38,6 +39,7 @@ function ProposeForm({ match, myId, mySkills, onCreated, onClose }: {
   const [startsAt, setStartsAt] = useState(tomorrowEvening())
   const [durationMin, setDuration] = useState(60)
   const [note, setNote] = useState('')
+  const [meetingUrl, setMeetingUrl] = useState('')
   const [busy, setBusy] = useState(false)
 
   if (options.length === 0) {
@@ -53,7 +55,7 @@ function ProposeForm({ match, myId, mySkills, onCreated, onClose }: {
     e.preventDefault()
     setBusy(true)
     try {
-      const r = await api.proposeSession(match.id, { skillId, teacherId, startsAt: new Date(startsAt).toISOString(), durationMin, note })
+      const r = await api.proposeSession(match.id, { skillId, teacherId, startsAt: new Date(startsAt).toISOString(), durationMin, note, meetingUrl })
       toast('Session proposed')
       onCreated(r.session)
       onClose()
@@ -90,7 +92,11 @@ function ProposeForm({ match, myId, mySkills, onCreated, onClose }: {
           {[30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} minutes</option>)}
         </select>
       </div>
-      <input className="input" placeholder="Note, e.g. a link or what to prepare (optional)" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+      <input className="input" placeholder="Note, e.g. what to prepare (optional)" maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+      <div>
+        <input className="input" type="url" placeholder="Video call link (optional)" maxLength={300} value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} aria-label="Video call link" />
+        <CreateMeetHint />
+      </div>
       <div className="flex gap-2">
         <button className="btn-primary !py-2" disabled={busy}>{busy ? 'Sending…' : 'Propose'}</button>
         <button type="button" className="btn-ghost !py-2" onClick={onClose}>Cancel</button>

@@ -13,6 +13,7 @@ const sessionSchema = new Schema(
     startsAt: { type: Date, required: true },
     durationMin: { type: Number, enum: DURATIONS, required: true },
     note: { type: String, default: '', trim: true, maxlength: 300 },
+    meetingUrl: { type: String, default: '', trim: true, maxlength: 300 },
     status: { type: String, enum: SESSION_STATUSES, default: 'proposed' },
   },
   { timestamps: true },

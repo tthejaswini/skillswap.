@@ -9,7 +9,7 @@ import { discover } from '../controllers/discover'
 import { swipe } from '../controllers/swipes'
 import { listMatches } from '../controllers/matches'
 import { listMessages, sendMessage } from '../controllers/messages'
-import { actOnSession, listSessions, proposeSession, summary } from '../controllers/sessions'
+import { actOnSession, listSessions, proposeSession, setMeetingLink, summary } from '../controllers/sessions'
 import { createReview } from '../controllers/reviews'
 
 const router = Router()
@@ -45,6 +45,7 @@ router.post('/matches/:matchId/sessions', requireAuth, proposeSession)
 
 router.get('/sessions', requireAuth, listSessions)
 router.patch('/sessions/:id', requireAuth, actOnSession)
+router.put('/sessions/:id/meeting', requireAuth, setMeetingLink)
 router.post('/sessions/:id/review', requireAuth, createReview)
 
 router.get('/summary', requireAuth, summary)

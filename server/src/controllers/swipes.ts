@@ -5,6 +5,7 @@ import { Swipe } from '../models/swipe'
 import { Match, pairKeyOf } from '../models/match'
 import { User } from '../models/user'
 import { badRequest, notFound } from '../utils/httpError'
+import { botLikesBack, isBot } from '../services/demoBots'
 
 const swipeSchema = z.object({
   targetId: z.string().refine(isValidObjectId, 'Invalid id'),
@@ -15,11 +16,16 @@ export async function swipe(req: Request, res: Response) {
   const { targetId, direction } = swipeSchema.parse(req.body)
   const me = req.userId as string
   if (targetId === me) throw badRequest('You cannot swipe on yourself')
-  if (!(await User.exists({ _id: targetId }))) throw notFound('User not found')
+  const target = await User.findById(targetId).select('email')
+  if (!target) throw notFound('User not found')
 
   await Swipe.findOneAndUpdate({ from: me, to: targetId }, { direction }, { upsert: true })
 
   if (direction !== 'like') return res.json({ matched: false })
+  if (isBot(target.email)) {
+    await botLikesBack(targetId, me)
+    return res.json({ matched: true })
+  }
 
   const theyLikedMe = await Swipe.exists({ from: targetId, to: me, direction: 'like' })
   if (!theyLikedMe) return res.json({ matched: false })

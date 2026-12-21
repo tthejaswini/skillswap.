@@ -41,8 +41,10 @@ export const api = {
   messages: (matchId: string) => request<{ messages: ChatMessage[] }>(`/matches/${matchId}/messages`),
   sendMessage: (matchId: string, text: string) => request<{ message: ChatMessage }>(`/matches/${matchId}/messages`, { method: 'POST', body: { text } }),
   sessions: () => request<{ sessions: SessionItem[] }>('/sessions'),
-  proposeSession: (matchId: string, body: { skillId: string; teacherId: string; startsAt: string; durationMin: number; note: string }) =>
+  proposeSession: (matchId: string, body: { skillId: string; teacherId: string; startsAt: string; durationMin: number; note: string; meetingUrl: string }) =>
     request<{ session: SessionItem }>(`/matches/${matchId}/sessions`, { method: 'POST', body }),
+  setMeetingUrl: (id: string, meetingUrl: string) =>
+    request<{ session: SessionItem }>(`/sessions/${id}/meeting`, { method: 'PUT', body: { meetingUrl } }),
   actOnSession: (id: string, action: 'accept' | 'decline' | 'cancel' | 'complete') =>
     request<{ session: SessionItem }>(`/sessions/${id}`, { method: 'PATCH', body: { action } }),
   review: (sessionId: string, body: { rating: number; comment: string }) =>

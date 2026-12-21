@@ -20,6 +20,7 @@ export interface SessionItem {
   startsAt: string
   durationMin: number
   note: string
+  meetingUrl: string
   status: SessionStatus
   proposedByMe: boolean
   reviewedByMe: boolean

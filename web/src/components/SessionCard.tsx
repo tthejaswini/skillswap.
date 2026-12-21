@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import type { SessionItem } from '../lib/types'
 import { useToast } from './Toast'
 import { Stars, StarInput } from './Stars'
+import { CreateMeetHint } from './MeetLink'
 
 export const formatWhen = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -27,6 +28,8 @@ export function SessionCard({ session: s, myId, onChange }: Props) {
   const [reviewing, setReviewing] = useState(false)
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
+  const [editingLink, setEditingLink] = useState(false)
+  const [link, setLink] = useState(s.meetingUrl)
 
   const iTeach = s.teacher.id === myId
   const other = iTeach ? s.learner : s.teacher
@@ -44,6 +47,21 @@ export function SessionCard({ session: s, myId, onChange }: Props) {
       setBusy(false)
     }
   }
+
+  const saveLink = async () => {
+    setBusy(true)
+    try {
+      onChange((await api.setMeetingUrl(s.id, link.trim())).session)
+      setEditingLink(false)
+      toast('Video call link saved')
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const upcoming = s.status === 'proposed' || s.status === 'accepted'
 
   const submitReview = async () => {
     if (!rating) return toast('Pick a star rating first', 'error')
@@ -70,6 +88,26 @@ export function SessionCard({ session: s, myId, onChange }: Props) {
         <span className={`rounded-full px-3 py-1 text-xs font-bold ${st.cls}`}>{st.label}</span>
       </div>
       {s.note && <p className="mt-2 text-sm italic text-slate-600 dark:text-slate-400">“{s.note}”</p>}
+
+      {upcoming && s.meetingUrl && !editingLink && (
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <a href={s.meetingUrl} target="_blank" rel="noopener noreferrer" className="btn-accent !py-2">📹 Join video call</a>
+          <button onClick={() => setEditingLink(true)} className="text-xs text-slate-500 hover:underline">Change link</button>
+        </div>
+      )}
+      {upcoming && !s.meetingUrl && !editingLink && (
+        <button onClick={() => setEditingLink(true)} className="mt-3 text-sm font-semibold text-brand-600 hover:underline dark:text-brand-400">+ Add a video call link</button>
+      )}
+      {editingLink && (
+        <div className="mt-3">
+          <div className="flex gap-2">
+            <input className="input" type="url" placeholder="https://meet.google.com/…" maxLength={300} value={link} onChange={(e) => setLink(e.target.value)} aria-label="Video call link" />
+            <button disabled={busy} onClick={saveLink} className="btn-primary !py-2">Save</button>
+            <button onClick={() => { setEditingLink(false); setLink(s.meetingUrl) }} className="btn-ghost !py-2">Cancel</button>
+          </div>
+          <CreateMeetHint />
+        </div>
+      )}
 
       <div className="mt-3 flex flex-wrap gap-2">
         {s.status === 'proposed' && !s.proposedByMe && (

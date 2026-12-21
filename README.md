@@ -19,6 +19,7 @@ web/      React single-page app
 - Chat between matched people (live-updating, unread badges, read receipts)
 - Sessions: propose a time, accept or decline, mark done; both sides can then leave a review
 - Ratings and reviews on public profiles
+- Video calls: add a Google Meet, Zoom or any https link to a session and join with one click
 - Light and dark themes, responsive layout
 
 ## Run locally
@@ -37,6 +38,8 @@ cd web
 npm install
 npm run dev
 ```
+
+**Try it solo:** in development the 24 demo people act like real users. Like one in Discover and you match instantly, they reply in chat, and they accept session proposals. Set `DEMO_BOTS=false` in `server/.env` to turn this off (it is always off in production).
 
 Demo accounts: `aarav_n@skillswap.demo`, `diya_s@skillswap.demo`, ... all with password `Demo@1234`.
 
@@ -59,6 +62,7 @@ cd server && npm test       # matching algorithm + API (needs MongoDB running)
 | GET, POST | `/matches/:id/messages` | read (marks as read) / send chat messages |
 | POST | `/matches/:id/sessions` | propose a session |
 | GET | `/sessions` | your sessions |
+| PUT | `/sessions/:id/meeting` | `{ meetingUrl }` add or change the video call link |
 | PATCH | `/sessions/:id` | `{ action: "accept" \| "decline" \| "cancel" \| "complete" }` |
 | POST | `/sessions/:id/review` | `{ rating: 1-5, comment }` after completion |
 | GET | `/summary` | unread messages and sessions awaiting your reply |

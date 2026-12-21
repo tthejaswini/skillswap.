@@ -8,8 +8,24 @@ import { Message } from '../models/message'
 import { requireMatch, parseId } from '../services/access'
 import { serializeSession } from '../services/serializers'
 import { badRequest, conflict, notFound } from '../utils/httpError'
+import { botAcceptsSession, isBot } from '../services/demoBots'
+
+// Any https video-call link works: Google Meet, Zoom, Teams, Jitsi...
+const meetingUrl = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((v) => {
+    if (v === '') return true
+    try {
+      return new URL(v).protocol === 'https:'
+    } catch {
+      return false
+    }
+  }, 'Meeting link must be a valid https:// link')
 
 const proposeSchema = z.object({
+  meetingUrl: meetingUrl.optional().default(''),
   skillId: z.string().min(1),
   teacherId: z.string().min(1),
   startsAt: z.coerce.date(),
@@ -51,7 +67,10 @@ export async function proposeSession(req: Request, res: Response) {
     startsAt: data.startsAt,
     durationMin: data.durationMin as 30 | 45 | 60 | 90,
     note: data.note,
+    meetingUrl: data.meetingUrl,
   })
+  const other = await User.findById(otherId).select('email')
+  if (isBot(other?.email)) botAcceptsSession(String(session._id))
   await session.populate(populate)
   res.status(201).json({ session: serializeSession(session as never, me, false) })
 }
@@ -88,6 +107,19 @@ export async function actOnSession(req: Request, res: Response) {
       session.status = 'completed'
       break
   }
+  await session.save()
+  await session.populate(populate)
+  const reviewed = await reviewedSet([session._id], me)
+  res.json({ session: serializeSession(session as never, me, reviewed.has(String(session._id))) })
+}
+
+export async function setMeetingLink(req: Request, res: Response) {
+  const me = req.userId as string
+  const { meetingUrl: url } = z.object({ meetingUrl }).parse(req.body)
+  const session = await Session.findOne({ _id: parseId(req.params.id, 'Session'), $or: [{ teacher: me }, { learner: me }] })
+  if (!session) throw notFound('Session not found')
+  if (session.status !== 'proposed' && session.status !== 'accepted') throw conflict('You can only change the link of an upcoming session')
+  session.meetingUrl = url
   await session.save()
   await session.populate(populate)
   const reviewed = await reviewedSet([session._id], me)
