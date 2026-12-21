@@ -1,33 +1,23 @@
-import { useEffect, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
 import { HeroDemo } from '../components/HeroDemo'
 import { SkillChip } from '../components/SkillChip'
-import { CountUp } from '../components/CountUp'
-import type { SiteStats } from '../lib/types'
 
 // The landing page is exactly one screen on desktop: everything else opens on its own page.
 export default function Landing() {
   const { user } = useAuth()
-  const [stats, setStats] = useState<SiteStats | null>(null)
-
-  useEffect(() => {
-    api.stats().then(setStats).catch(() => {})
-  }, [])
-
   return (
     <section className="relative flex flex-1 flex-col overflow-hidden">
       <div className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <div className="pointer-events-none absolute -top-32 left-1/2 h-[30rem] w-[64rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-brand-400/30 via-brand-300/20 to-accent-400/30 blur-3xl" />
 
-      <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 py-[2.5vh] sm:px-6 md:grid-cols-[1.1fr_1fr]">
+      <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 py-[2.5vh] sm:px-6 md:grid-cols-[1.35fr_1fr]">
         <div className="animate-fade-up">
           <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-brand-700 shadow-soft ring-1 ring-brand-100 dark:bg-slate-900 dark:text-brand-200 dark:ring-slate-800">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Free skill exchange, powered by people
           </span>
-          <h1 className="mt-[2.2vh] text-[clamp(2.25rem,6vh+0.25rem,4.5rem)] font-extrabold leading-[1.05] tracking-tight">
+          <h1 className="mt-[2.2vh] text-[clamp(2.25rem,5.4vh+0.25rem,4.25rem)] font-extrabold leading-[1.05] tracking-tight">
             Teach what you know.<br /><span className="gradient-text">Learn what you love.</span>
           </h1>
           <p className="mt-[2vh] max-w-xl text-[clamp(0.95rem,1.8vh+0.4rem,1.125rem)] leading-relaxed text-slate-600 dark:text-slate-400">
@@ -52,18 +42,6 @@ export default function Landing() {
         </div>
       </div>
 
-      {stats && (
-        <div className="relative mx-auto w-full max-w-6xl px-4 pb-[2vh] sm:px-6">
-          <dl className="card grid grid-cols-2 divide-slate-200 sm:grid-cols-4 sm:divide-x dark:divide-slate-800">
-            {([['People', stats.people], ['Skills to swap', stats.skills], ['Categories', stats.categories], ['Matches made', stats.matches]] as const).map(([label, n]) => (
-              <div key={label} className="flex items-baseline justify-center gap-2 px-4 py-2.5">
-                <dd className="font-display text-3xl font-extrabold gradient-text"><CountUp value={n} /></dd>
-                <dt className="text-sm text-slate-500">{label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
     </section>
   )
 }
