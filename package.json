@@ -1,0 +1,9 @@
+{
+  "name": "skillswap",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix web ci --include=dev && npm --prefix web run build && npm --prefix server ci --include=dev && npm --prefix server run build",
+    "start": "npm --prefix server run seed:prod && npm --prefix server start"
+  },
+  "engines": { "node": ">=22" }
+}

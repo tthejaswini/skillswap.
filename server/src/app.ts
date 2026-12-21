@@ -1,19 +1,31 @@
+import path from 'node:path'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
-import { env } from './config/env'
+import { env, isProd } from './config/env'
 import routes from './routes'
 import { errorHandler, notFoundHandler } from './middleware/error'
 
+// Works from both src/ (dev) and dist/ (production): the built website sits at <repo>/web/dist
+const WEB_DIST = path.resolve(__dirname, '../../web/dist')
+
 export function createApp() {
   const app = express()
+  if (isProd) app.set('trust proxy', 1) // we sit behind the host's proxy: needed for HTTPS cookies and rate limits
   app.use(helmet())
   app.use(cors({ origin: env.CLIENT_ORIGIN, credentials: true }))
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 
   app.use('/api', routes)
+  app.use('/api', notFoundHandler)
+
+  // In production one server serves both the API and the website
+  if (isProd) {
+    app.use(express.static(WEB_DIST, { index: false, maxAge: '1h' }))
+    app.get(/^(?!\/api).*/, (_req, res) => res.sendFile(path.join(WEB_DIST, 'index.html')))
+  }
 
   app.use(notFoundHandler)
   app.use(errorHandler)

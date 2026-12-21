@@ -71,3 +71,16 @@ cd server && npm test       # matching algorithm + API (needs MongoDB running)
 | PATCH | `/sessions/:id` | `{ action: "accept" \| "decline" \| "cancel" \| "complete" }` |
 | POST | `/sessions/:id/review` | `{ rating: 1-5, comment }` after completion |
 | GET | `/summary` | unread messages and sessions awaiting your reply |
+
+## Deploying (free: MongoDB Atlas + Render)
+
+One service runs everything: in production the Express server also serves the built website, so there is a single address and cookies stay same-origin.
+
+1. **Database:** create a free cluster at MongoDB Atlas, add a database user, allow network access from anywhere (`0.0.0.0/0`), and copy the connection string (`mongodb+srv://…/skillswap`).
+2. **Code:** push this repo to a new GitHub repository.
+3. **Host:** on Render choose *New → Blueprint*, pick the repo (it reads `render.yaml`), then set:
+   - `MONGO_URI`: the Atlas string from step 1
+   - `CLIENT_ORIGIN`: the service's public address (for example `https://skillswap.onrender.com`)
+4. Deploy. On start the app loads the 115 skills automatically (`npm run seed:prod`). Demo users and demo bots are off in production.
+
+Notes: the free Render plan sleeps after 15 minutes idle, so the first visit afterwards takes about 30 seconds. `JWT_SECRET` is generated for you; never commit a real `.env`.

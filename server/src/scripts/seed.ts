@@ -20,6 +20,12 @@ async function main() {
   }
   console.log(`Skills ready: ${idByName.size} in ${Object.keys(SKILLS).length} categories`)
 
+  if (process.argv.includes('--skills-only')) {
+    console.log('Skills only: demo users skipped')
+    await disconnectDB()
+    return
+  }
+
   // Demo users: replace any previous ones (and their swipes/matches)
   const old = await User.find({ email: { $regex: `${DEMO_DOMAIN}$` } }).distinct('_id')
   await Swipe.deleteMany({ $or: [{ from: { $in: old } }, { to: { $in: old } }] })
