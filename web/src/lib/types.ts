@@ -44,3 +44,5 @@ export interface DirectoryPerson extends PublicUser {
   fit: Fit | null
 }
 export interface SiteStats { people: number; skills: number; categories: number; matches: number; sessionsCompleted: number }
+
+export interface CommunityQuestion { id: string; text: string; answer: string; createdAt: string }

@@ -1,3 +1,4 @@
+import { AskBox } from '../components/AskBox'
 import { MeetScene } from '../components/Illustrations'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -109,9 +110,9 @@ export function AboutFeatures() {
         <section aria-labelledby="faq-h">
           <p className="eyebrow">FAQ</p>
           <h2 id="faq-h" className="mt-2 text-[clamp(1.6rem,3.6vh+0.5rem,2.25rem)] font-extrabold leading-tight tracking-tight">Good questions</h2>
-          <div className="mt-[3vh] space-y-2.5">
+          <div className="mt-[2.4vh] space-y-2.5 [@media(max-height:700px)]:space-y-1.5">
             {faqs.map((f) => (
-              <details key={f.q} className="card group px-4 py-3 open:shadow-lift">
+              <details key={f.q} className="card group px-4 py-3 open:shadow-lift [@media(max-height:700px)]:py-2">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold">
                   {f.q}
                   <span className="text-xl leading-none text-brand-600 transition group-open:rotate-45" aria-hidden="true">+</span>
@@ -120,6 +121,7 @@ export function AboutFeatures() {
               </details>
             ))}
           </div>
+          <AskBox />
         </section>
       </div>
     </Shell>

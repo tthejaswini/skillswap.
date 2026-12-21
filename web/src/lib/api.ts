@@ -1,4 +1,4 @@
-import type { Candidate, DirectoryPerson, SiteStats, ChatMessage, MatchSummary, PublicUser, ReviewItem, Self, SessionItem, Skill, Summary } from './types'
+import type { Candidate, CommunityQuestion, DirectoryPerson, SiteStats, ChatMessage, MatchSummary, PublicUser, ReviewItem, Self, SessionItem, Skill, Summary } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -57,5 +57,7 @@ export const api = {
     return request<{ people: DirectoryPerson[]; total: number }>(`/people?${qs}`)
   },
   stats: () => request<SiteStats>('/stats'),
+  questions: () => request<{ questions: CommunityQuestion[] }>('/questions'),
+  ask: (text: string) => request<{ question: CommunityQuestion; duplicate: boolean }>('/questions', { method: 'POST', body: { text } }),
   summary: () => request<Summary>('/summary'),
 }
