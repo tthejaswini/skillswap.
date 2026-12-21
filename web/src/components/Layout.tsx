@@ -5,7 +5,7 @@ import { Footer, FooterSlim } from './Footer'
 import { Spinner } from './ui'
 
 // Pages where people work (not read) get a slim footer, so they fit the window
-const SLIM_FOOTER = ['/', '/dashboard', '/discover', '/matches', '/chat', '/sessions', '/profile', '/about']
+const SLIM_FOOTER = ['/', '/dashboard', '/discover', '/matches', '/chat', '/sessions', '/profile', '/about', '/login', '/register']
 
 export function Layout() {
   const { pathname } = useLocation()

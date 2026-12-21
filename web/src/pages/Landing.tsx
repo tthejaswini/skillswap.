@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Heart, Star, X } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
-import { Avatar } from '../components/Avatar'
+import { HeroDemo } from '../components/HeroDemo'
 import { SkillChip } from '../components/SkillChip'
 import { CountUp } from '../components/CountUp'
 import type { SiteStats } from '../lib/types'
@@ -44,30 +44,11 @@ export default function Landing() {
           </div>
         </div>
 
-        <div className="relative mx-auto hidden w-full max-w-sm animate-fade-up [animation-delay:150ms] md:block" aria-hidden="true">
-          <span className="absolute -top-6 left-0 z-10 animate-float lg:-left-6"><SkillChip skill={{ id: 'c1', name: 'Guitar', category: 'Music' }} /></span>
-          <span className="absolute right-0 top-1/2 z-10 animate-float-slow lg:-right-8"><SkillChip skill={{ id: 'c2', name: 'Python', category: 'Programming' }} /></span>
-          <span className="absolute -bottom-6 left-4 z-10 animate-float-slow"><SkillChip skill={{ id: 'c3', name: 'Spanish', category: 'Languages' }} /></span>
-          <span className="absolute -bottom-4 right-0 z-10 animate-float lg:-right-8"><SkillChip skill={{ id: 'c4', name: 'Yoga', category: 'Health' }} /></span>
-          <div className="card absolute inset-0 rotate-3 opacity-60" />
-          <div className="card relative -rotate-2 p-5 shadow-lift [@media(max-height:760px)]:p-4">
-            <div className="flex items-center gap-4">
-              <Avatar name="Diya Singh" size="lg" />
-              <div>
-                <p className="text-lg font-bold">Diya Singh</p>
-                <p className="text-sm text-slate-500">@diya_s · 4.9 <Star className="-mt-0.5 inline h-3.5 w-3.5 fill-amber-400 text-amber-400" /></p>
-              </div>
-              <span className="ml-auto rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Two-way swap</span>
-            </div>
-            <p className="mt-[2vh] text-xs font-semibold uppercase tracking-wide text-slate-500">She can teach you</p>
-            <div className="mt-2 flex gap-2"><SkillChip skill={{ id: 'a', name: 'Guitar', category: 'Music' }} /><SkillChip skill={{ id: 'b', name: 'Music Theory', category: 'Music' }} /></div>
-            <p className="mt-[1.6vh] text-xs font-semibold uppercase tracking-wide text-slate-500">You can teach her</p>
-            <div className="mt-2"><SkillChip skill={{ id: 'c', name: 'Python', category: 'Programming' }} /></div>
-            <div className="mt-[2.4vh] grid grid-cols-2 gap-3">
-              <span className="btn-secondary pointer-events-none !py-2.5"><X className="h-4 w-4" /> Pass</span>
-              <span className="btn-primary pointer-events-none !py-2.5"><Heart className="h-4 w-4" /> Connect</span>
-            </div>
-          </div>
+        <div className="relative mx-auto hidden w-full max-w-md animate-fade-up [animation-delay:150ms] md:block">
+          <span aria-hidden="true" className="absolute -top-5 -left-4 z-10 animate-float"><SkillChip skill={{ id: 'c1', name: 'Guitar', category: 'Music' }} /></span>
+          <span aria-hidden="true" className="absolute -bottom-4 -right-4 z-10 animate-float-slow"><SkillChip skill={{ id: 'c2', name: 'Python', category: 'Programming' }} /></span>
+          <span aria-hidden="true" className="absolute -bottom-5 left-6 z-10 animate-float-slow"><SkillChip skill={{ id: 'c3', name: 'Spanish', category: 'Languages' }} /></span>
+          <HeroDemo />
         </div>
       </div>
 
