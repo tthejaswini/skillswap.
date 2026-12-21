@@ -2,6 +2,9 @@ import { env } from '../config/env'
 import { DEMO_DOMAIN } from '../data/demoUsers'
 import { Match, pairKeyOf } from '../models/match'
 import { Message } from '../models/message'
+import { Skill } from '../models/skill'
+import { User } from '../models/user'
+import { composeReply } from './botReply'
 import { Session } from '../models/session'
 import { Swipe } from '../models/swipe'
 
@@ -11,24 +14,32 @@ import { Swipe } from '../models/swipe'
  */
 export const isBot = (email: string | undefined | null) => env.DEMO_BOTS && !!email && email.endsWith(DEMO_DOMAIN)
 
-const REPLIES = [
-  'Hi {name}! Great to match with you. I’d love to swap, what works for you?',
-  'Sounds good! I’m free most evenings this week. Want to plan a session?',
-  'Happy to help. Send me a session proposal and I’ll confirm it.',
-  'Nice! Let’s do it. Is an hour enough for a first session?',
-]
-
 /** Likes back and creates the match. */
 export async function botLikesBack(botId: string, userId: string) {
   await Swipe.findOneAndUpdate({ from: botId, to: userId }, { direction: 'like' }, { upsert: true })
   await Match.updateOne({ pairKey: pairKeyOf(botId, userId) }, { $setOnInsert: { users: [botId, userId], pairKey: pairKeyOf(botId, userId) } }, { upsert: true })
 }
 
-/** Replies to a chat message after a short, human-feeling pause. */
-export function botReplies(matchId: string, botId: string, userFirstName: string) {
+/** Replies to a chat message after a short, human-feeling pause, based on what was said. */
+export function botReplies(matchId: string, botId: string, userName: string, userText: string) {
   setTimeout(async () => {
     try {
-      const text = REPLIES[Math.floor(Math.random() * REPLIES.length)].replace('{name}', userFirstName)
+      const [bot, skillNames, lastBot] = await Promise.all([
+        User.findById(botId).populate('teach learn'),
+        Skill.find().distinct('name'),
+        Message.findOne({ match: matchId, sender: botId }).sort({ createdAt: -1 }),
+      ])
+      if (!bot) return
+      const names = (list: unknown[]) => (list as { name: string }[]).map((s) => s.name)
+      const text = composeReply({
+        text: userText,
+        userName,
+        botTeach: names(bot.teach),
+        botLearn: names(bot.learn),
+        skillNames,
+        first: !lastBot,
+        lastBotText: lastBot?.text,
+      })
       await Message.create({ match: matchId, sender: botId, text })
     } catch (err) {
       console.error('demo bot reply failed', err)

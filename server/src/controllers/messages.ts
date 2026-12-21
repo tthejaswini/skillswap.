@@ -30,6 +30,6 @@ export async function sendMessage(req: Request, res: Response) {
   const { text } = sendSchema.parse(req.body)
   const message = await Message.create({ match: match._id, sender: me, text })
   const [other, self] = await Promise.all([User.findById(otherId).select('email'), User.findById(me).select('name')])
-  if (isBot(other?.email)) botReplies(String(match._id), otherId, (self?.name ?? 'there').split(' ')[0])
+  if (isBot(other?.email)) botReplies(String(match._id), otherId, self?.name ?? 'there', text)
   res.status(201).json({ message: serialize(message) })
 }
