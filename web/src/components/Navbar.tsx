@@ -25,7 +25,7 @@ function ThemeToggle() {
 }
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `rounded-lg px-3 py-2 text-sm font-medium transition ${
+  `rounded-lg px-3 py-2 text-[15px] font-semibold transition ${
     isActive ? 'bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200' : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'
   }`
 

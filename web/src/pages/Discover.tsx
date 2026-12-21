@@ -135,7 +135,7 @@ export default function Discover() {
         </div>
       ) : (
         <>
-          <div className="relative mx-auto mt-6 h-[min(32rem,calc(100dvh-26rem))] min-h-[20rem] w-full">
+          <div className="relative mx-auto mt-6 h-[min(32rem,calc(100dvh-29rem))] min-h-[15rem] w-full">
             {deck[1] && <div className="card absolute inset-0 scale-95 opacity-60" aria-hidden="true" />}
             <CandidateCard key={deck[0].id} c={deck[0]} leaving={leaving} onDecide={decide} interactive={!leaving} />
           </div>

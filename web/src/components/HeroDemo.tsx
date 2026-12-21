@@ -18,7 +18,7 @@ const STEPS: { key: string; title: string; caption: string; Icon: LucideIcon; bo
   {
     key: 'idea', title: 'The idea', Icon: Sparkles,
     caption: 'No fees. You teach one thing, you learn another.',
-    body: <SwapScene className="mx-auto w-full max-w-[22rem]" />,
+    body: <SwapScene className="mx-auto w-full max-w-[min(26rem,48vh)]" />,
   },
   {
     key: 'skills', title: 'Add skills', Icon: PenLine,
@@ -90,7 +90,7 @@ export function HeroDemo() {
     <div className="card relative overflow-hidden shadow-lift" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       <div className="flex items-center gap-1.5 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
         <span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-        <span className="ml-3 text-xs font-semibold text-slate-500">How SkillSwap works</span>
+        
       </div>
       <div role="tablist" aria-label="Steps" className="grid grid-cols-5 border-b border-slate-200 dark:border-slate-800">
         {STEPS.map((s, n) => (
@@ -101,7 +101,7 @@ export function HeroDemo() {
           </button>
         ))}
       </div>
-      <div key={step.key} className="animate-fade-in p-5 [min-height:clamp(12rem,24vh,15rem)]" role="tabpanel">
+      <div key={step.key} className="animate-fade-in p-5 [min-height:clamp(13rem,36vh,23rem)]" role="tabpanel">
         <p className="mb-4 text-sm font-medium text-slate-600 dark:text-slate-300">{step.caption}</p>
         {step.body}
       </div>

@@ -28,12 +28,12 @@ function Bubble({ x, y, tint, children }: { x: number; y: number; tint: string; 
 /** Two people trading skills: the heart of the product in one picture. */
 export function SwapScene({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 420 270" className={className} role="img" aria-label="Two people swapping skills: one teaches guitar, the other teaches Python">
+    <svg viewBox="0 0 420 240" className={className} role="img" aria-label="Two people swapping skills: one teaches guitar, the other teaches Python">
       <defs>
         <linearGradient id="sw-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#6d5cf6" stopOpacity=".16" /><stop offset="1" stopColor="#ff7a59" stopOpacity=".16" /></linearGradient>
         <linearGradient id="sw-arrow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6d5cf6" /><stop offset="1" stopColor="#ff7a59" /></linearGradient>
       </defs>
-      <rect x="6" y="6" width="408" height="258" rx="28" fill="url(#sw-bg)" />
+      <rect x="6" y="6" width="408" height="228" rx="28" fill="url(#sw-bg)" />
       <circle cx="60" cy="58" r="3" className="fill-brand-400" /><circle cx="360" cy="40" r="4" className="fill-accent-400" /><circle cx="388" cy="204" r="3" className="fill-brand-400" />
 
       <Person x={105} skin="#f2c9a5" shirt="#6d5cf6" hair="#2b2350" />
@@ -58,10 +58,6 @@ export function SwapScene({ className = '' }: { className?: string }) {
         <path d="M0 8C-12 0-9-9-4.500-9c2 0 3.500 1.200 4.500 3 1-1.800 2.500-3 4.500-3C9-9 12 0 0 8z" fill="#ff7a59" />
       </g>
 
-      <g transform="translate(30 232)">
-        <rect width="360" height="24" rx="12" className="fill-white/80 dark:fill-slate-800/80" />
-        <text x="180" y="16" textAnchor="middle" fontSize="11" fontWeight="700" className="fill-slate-600 dark:fill-slate-300">You teach what you know. They teach what you love.</text>
-      </g>
     </svg>
   )
 }

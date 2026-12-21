@@ -41,8 +41,8 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  body { @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; }
+  html { scroll-behavior: smooth; font-size: 106.25%; }
+  body { font-feature-settings: 'cv11', 'ss01'; @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100; }
   h1, h2, h3, h4 { font-family: var(--font-display); }
   :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
   ::selection { @apply bg-brand-200 text-brand-900; }

@@ -92,14 +92,14 @@ export function AboutFeatures() {
       <div className="grid items-start gap-8 lg:grid-cols-[1.35fr_1fr]">
         <section aria-labelledby="features-h">
           <p className="eyebrow">Features</p>
-          <h1 id="features-h" className="mt-2 text-[clamp(1.6rem,3.6vh+0.5rem,2.25rem)] font-extrabold leading-tight tracking-tight">Everything you need to learn from each other</h1>
+          <h1 id="features-h" className="mt-2 text-[clamp(1.5rem,3.2vh+0.5rem,2.25rem)] font-extrabold leading-tight tracking-tight">Everything you need to learn from each other</h1>
           <div className="mt-[2.4vh] grid gap-3 sm:grid-cols-2 [@media(max-height:700px)]:gap-2">
             {features.map((f, i) => (
               <div key={f.title} className="card animate-fade-up flex gap-3 p-3.5 [@media(max-height:700px)]:p-3" style={{ animationDelay: `${i * 60}ms` }}>
                 <IconTile Icon={f.Icon} className="h-10 w-10 shrink-0" />
                 <div>
                   <h2 className="font-bold leading-tight">{f.title}</h2>
-                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{f.text}</p>
+                  <p className="mt-1 text-sm leading-snug text-slate-600 dark:text-slate-400 [@media(max-height:700px)]:text-[13px]">{f.text}</p>
                 </div>
               </div>
             ))}

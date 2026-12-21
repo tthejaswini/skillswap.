@@ -66,16 +66,19 @@ export function Footer() {
   )
 }
 
-/** One-line footer used on the landing page so it fits a single screen. */
+/** Compact footer for pages that fit one window: brand on the left, clear links on the right. */
 export function FooterSlim() {
+  const link = 'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[15px] font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300'
   return (
-    <footer className="h-[3.25rem] border-t border-slate-200 bg-white/60 dark:border-slate-800 dark:bg-slate-900/40">
-      <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 text-xs text-slate-500 sm:px-6">
-        <span>© {new Date().getFullYear()} SkillSwap</span>
-        <nav className="flex gap-5" aria-label="Footer">
-          <Link to="/about" className="hover:text-brand-600">How it works</Link>
-          <Link to="/people" className="hover:text-brand-600">Explore</Link>
-          <Link to="/contact" className="hover:text-brand-600">Contact</Link>
+    <footer className="h-16 border-t border-slate-200 bg-white/70 dark:border-slate-800 dark:bg-slate-900/50">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link to="/" aria-label="SkillSwap home" className="flex items-center gap-3">
+          <Logo />
+        </Link>
+        <nav className="flex items-center gap-1" aria-label="Footer">
+          <Link to="/about" className={link}><Sparkles className="h-4 w-4" aria-hidden="true" />How it works</Link>
+          <Link to="/people" className={link}><Search className="h-4 w-4" aria-hidden="true" />Explore</Link>
+          <Link to="/contact" className={link}><Mail className="h-4 w-4" aria-hidden="true" />Contact</Link>
         </nav>
       </div>
     </footer>
