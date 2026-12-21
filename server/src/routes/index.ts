@@ -11,6 +11,7 @@ import { listMatches } from '../controllers/matches'
 import { listMessages, sendMessage } from '../controllers/messages'
 import { actOnSession, listSessions, proposeSession, setMeetingLink, summary } from '../controllers/sessions'
 import { createReview } from '../controllers/reviews'
+import { listPeople, stats } from '../controllers/people'
 
 const router = Router()
 
@@ -31,6 +32,8 @@ router.post('/auth/logout', auth.logout)
 router.get('/auth/me', requireAuth, auth.me)
 
 router.get('/skills', listSkills)
+router.get('/stats', stats)
+router.get('/people', optionalAuth, listPeople)
 
 router.patch('/users/me', requireAuth, users.updateMe)
 router.get('/users/:username', optionalAuth, users.getByUsername)

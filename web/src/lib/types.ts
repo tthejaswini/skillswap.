@@ -34,3 +34,13 @@ export interface ReviewItem {
   skill: string | null
 }
 export interface Summary { unreadMessages: number; pendingSessions: number }
+
+export interface Rating { average: number | null; count: number }
+export type PersonStatus = 'none' | 'liked' | 'passed' | 'matched'
+export interface DirectoryPerson extends PublicUser {
+  rating: Rating
+  status: PersonStatus
+  matchId: string | null
+  fit: Fit | null
+}
+export interface SiteStats { people: number; skills: number; categories: number; matches: number; sessionsCompleted: number }

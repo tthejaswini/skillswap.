@@ -1,4 +1,4 @@
-import type { Candidate, ChatMessage, MatchSummary, PublicUser, ReviewItem, Self, SessionItem, Skill, Summary } from './types'
+import type { Candidate, DirectoryPerson, SiteStats, ChatMessage, MatchSummary, PublicUser, ReviewItem, Self, SessionItem, Skill, Summary } from './types'
 
 export class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -49,5 +49,13 @@ export const api = {
     request<{ session: SessionItem }>(`/sessions/${id}`, { method: 'PATCH', body: { action } }),
   review: (sessionId: string, body: { rating: number; comment: string }) =>
     request<{ review: { id: string } }>(`/sessions/${sessionId}/review`, { method: 'POST', body }),
+  people: (params: { q?: string; category?: string; limit?: number } = {}) => {
+    const qs = new URLSearchParams()
+    if (params.q) qs.set('q', params.q)
+    if (params.category) qs.set('category', params.category)
+    if (params.limit) qs.set('limit', String(params.limit))
+    return request<{ people: DirectoryPerson[]; total: number }>(`/people?${qs}`)
+  },
+  stats: () => request<SiteStats>('/stats'),
   summary: () => request<Summary>('/summary'),
 }

@@ -31,7 +31,8 @@ function CandidateCard({ c, leaving, onDecide, interactive }: { c: Candidate; le
 
   const x = leaving ? (leaving === 'like' ? 700 : -700) : dx
   const dragging = start.current !== null
-  const tint = x > 40 ? 'ring-4 ring-emerald-400' : x < -40 ? 'ring-4 ring-rose-400' : ''
+  const likeOpacity = Math.min(Math.max(x / 110, 0), 1)
+  const passOpacity = Math.min(Math.max(-x / 110, 0), 1)
 
   return (
     <div
@@ -40,31 +41,30 @@ function CandidateCard({ c, leaving, onDecide, interactive }: { c: Candidate; le
       onPointerUp={up}
       onPointerCancel={up}
       style={{ transform: `translateX(${x}px) rotate(${x / 25}deg)`, transition: dragging ? 'none' : 'transform 0.25s ease, opacity 0.25s', opacity: leaving ? 0 : 1, touchAction: 'pan-y' }}
-      className={`card absolute inset-0 flex select-none flex-col overflow-y-auto p-6 shadow-xl ${tint} ${interactive ? 'cursor-grab active:cursor-grabbing' : ''}`}
+      className={`card absolute inset-0 flex select-none flex-col overflow-hidden shadow-lift ${interactive ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
-      <div className="flex items-center gap-4">
-        <Avatar name={c.name} size="lg" />
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-bold">{c.name}</h2>
-          <Link to={`/u/${c.username}`} className="text-sm text-brand-600 hover:underline dark:text-brand-400" onPointerDown={(e) => e.stopPropagation()}>
-            @{c.username}
-          </Link>
-        </div>
-        {c.fit.mutual && (
-          <span className="ml-auto shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">Two-way swap</span>
-        )}
+      <div className="relative h-28 shrink-0 bg-gradient-to-br from-brand-500 via-brand-600 to-accent-500">
+        <div className="dot-grid absolute inset-0 opacity-30" />
+        <span style={{ opacity: likeOpacity }} className="absolute left-5 top-5 -rotate-12 rounded-lg border-4 border-emerald-300 px-3 py-1 text-lg font-extrabold tracking-wider text-emerald-200">CONNECT</span>
+        <span style={{ opacity: passOpacity }} className="absolute right-5 top-5 rotate-12 rounded-lg border-4 border-rose-300 px-3 py-1 text-lg font-extrabold tracking-wider text-rose-200">PASS</span>
+        {c.fit.mutual && <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-emerald-700 shadow">⇄ Two-way swap</span>}
+        <div className="absolute -bottom-10 left-6 z-10 rounded-full ring-4 ring-white dark:ring-slate-900"><Avatar name={c.name} size="xl" /></div>
       </div>
 
-      {c.bio && <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{c.bio}</p>}
+      <div className="flex flex-1 flex-col overflow-y-auto px-6 pb-6 pt-12">
+        <h2 className="mt-1 truncate text-2xl font-extrabold tracking-tight">{c.name}</h2>
+        <Link to={`/u/${c.username}`} className="w-fit text-sm text-brand-600 hover:underline dark:text-brand-400" onPointerDown={(e) => e.stopPropagation()}>@{c.username}</Link>
+        {c.bio && <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{c.bio}</p>}
 
-      <div className="mt-5 space-y-4">
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.fit.theyTeachMe.length ? 'They can teach you' : 'They teach'}</p>
-          <SkillList skills={c.fit.theyTeachMe.length ? c.fit.theyTeachMe : c.teach} />
-        </div>
-        <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{c.fit.iTeachThem.length ? 'You can teach them' : 'They want to learn'}</p>
-          <SkillList skills={c.fit.iTeachThem.length ? c.fit.iTeachThem : c.learn} />
+        <div className="mt-5 space-y-4">
+          <div className="rounded-xl bg-brand-50 p-4 dark:bg-brand-500/10">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-700 dark:text-brand-200">{c.fit.theyTeachMe.length ? `${c.name.split(' ')[0]} can teach you` : 'They teach'}</p>
+            <SkillList skills={c.fit.theyTeachMe.length ? c.fit.theyTeachMe : c.teach} />
+          </div>
+          <div className="rounded-xl bg-accent-400/10 p-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-accent-600">{c.fit.iTeachThem.length ? 'You can teach them' : 'They want to learn'}</p>
+            <SkillList skills={c.fit.iTeachThem.length ? c.fit.iTeachThem : c.learn} />
+          </div>
         </div>
       </div>
     </div>
@@ -118,7 +118,8 @@ export default function Discover() {
 
   return (
     <div className="page max-w-xl">
-      <h1 className="page-title text-center">Discover</h1>
+      <p className="eyebrow text-center">Discover</p>
+      <h1 className="page-title mt-1 text-center">Your best fits, ranked</h1>
       <p className="mt-2 text-center text-slate-600 dark:text-slate-400">Swipe right to connect, left to pass. Arrow keys work too.</p>
 
       {deck.length === 0 ? (
@@ -131,7 +132,7 @@ export default function Discover() {
         </div>
       ) : (
         <>
-          <div className="relative mx-auto mt-8 h-[28rem] w-full">
+          <div className="relative mx-auto mt-8 h-[32rem] w-full">
             {deck[1] && <div className="card absolute inset-0 scale-95 opacity-60" aria-hidden="true" />}
             <CandidateCard key={deck[0].id} c={deck[0]} leaving={leaving} onDecide={decide} interactive={!leaving} />
           </div>
@@ -145,7 +146,7 @@ export default function Discover() {
 
       {matched && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4" role="dialog" aria-modal="true" aria-label="New match">
-          <div className="card w-full max-w-sm p-8 text-center">
+          <div className="card animate-pop w-full max-w-sm p-8 text-center">
             <p className="text-5xl">🎉</p>
             <h2 className="mt-3 text-2xl font-extrabold">It’s a match!</h2>
             <p className="mt-2 text-slate-600 dark:text-slate-400">You and <strong>{matched.name}</strong> both want to swap skills.</p>

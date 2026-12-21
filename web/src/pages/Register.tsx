@@ -10,7 +10,7 @@ export default function Register() {
   const [busy, setBusy] = useState(false)
 
   // New accounts have no skills yet, so send them to set up their profile first
-  if (user) return <Navigate to={user.teach.length || user.learn.length ? '/discover' : '/profile?welcome=1'} replace />
+  if (user) return <Navigate to={user.teach.length || user.learn.length ? '/dashboard' : '/profile?welcome=1'} replace />
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value })
 

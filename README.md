@@ -13,6 +13,9 @@ web/      React single-page app
 ## Features
 - Register / login with an httpOnly session cookie and bcrypt-hashed passwords
 - Profile with a categorized skill picker: skills you teach, skills you want to learn
+- Landing page with live stats, category browser and featured people
+- Dashboard: matches, unread messages, upcoming sessions, profile progress, suggestions
+- Explore: public directory with search and category filters; connect with anyone you like
 - Discover: people ranked by mutual fit, with the exact skills each side could trade
 - Swipe (buttons, arrow keys or drag); a mutual like is a match
 - Matches page with contact details, shown only after a match
@@ -54,6 +57,8 @@ cd server && npm test       # matching algorithm + API (needs MongoDB running)
 | POST | `/auth/register`, `/auth/login`, `/auth/logout` | session |
 | GET | `/auth/me` | current user |
 | GET | `/skills?q=&category=` | skill catalogue |
+| GET | `/people?q=&category=` | public directory (adds fit and status when logged in) |
+| GET | `/stats` | public counts for the landing page |
 | PATCH | `/users/me` | update name, bio, teach, learn |
 | GET | `/users/:username` | public profile |
 | GET | `/discover` | ranked candidates |

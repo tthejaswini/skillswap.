@@ -5,10 +5,11 @@ import { Footer } from './Footer'
 import { Spinner } from './ui'
 
 export function Layout() {
+  const { pathname } = useLocation()
   return (
     <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className="flex-1"><Outlet /></main>
+      <main key={pathname} className="flex-1 animate-fade-in"><Outlet /></main>
       <Footer />
     </div>
   )

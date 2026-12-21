@@ -6,7 +6,7 @@ import { ErrorNote } from '../components/ui'
 export default function Login() {
   const { user, login } = useAuth()
   const navigate = useNavigate()
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/discover'
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/dashboard'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')

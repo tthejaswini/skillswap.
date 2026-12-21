@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/plus-jakarta-sans'
 import './index.css'
 import { AuthProvider } from './auth/AuthContext'
 import { SummaryProvider } from './auth/SummaryContext'
@@ -11,6 +13,8 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import Profile from './pages/Profile'
 import Discover from './pages/Discover'
+import Dashboard from './pages/Dashboard'
+import Explore from './pages/Explore'
 import Matches from './pages/Matches'
 import Chat from './pages/Chat'
 import Sessions from './pages/Sessions'
@@ -32,8 +36,10 @@ createRoot(document.getElementById('root')!).render(
               <Route path="register" element={<Register />} />
               <Route path="about" element={<About />} />
               <Route path="contact" element={<Contact />} />
+              <Route path="people" element={<Explore />} />
               <Route path="u/:username" element={<PublicProfile />} />
               <Route element={<RequireAuth />}>
+                <Route path="dashboard" element={<Dashboard />} />
                 <Route path="discover" element={<Discover />} />
                 <Route path="matches" element={<Matches />} />
                 <Route path="chat/:matchId" element={<Chat />} />
