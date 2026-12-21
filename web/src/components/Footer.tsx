@@ -83,7 +83,6 @@ export function FooterSlim() {
           <Link to="/about" className={link}><Sparkles className="h-4 w-4" aria-hidden="true" />How it works</Link>
           <Link to="/people" className={link}><Search className="h-4 w-4" aria-hidden="true" />Explore</Link>
           <Link to="/contact" className={link}><Mail className="h-4 w-4" aria-hidden="true" />Contact</Link>
-          {HOSTED && <a href={PROJECTS_URL} className={link}><ArrowLeft className="h-4 w-4" aria-hidden="true" />Projects</a>}
         </nav>
       </div>
     </footer>
