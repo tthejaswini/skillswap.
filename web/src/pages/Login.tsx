@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorNote } from '../components/ui'
+import { SocialAuth, oauthMessage } from '../components/SocialAuth'
 
 export default function Login() {
   const { user, login } = useAuth()
@@ -9,7 +10,7 @@ export default function Login() {
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/dashboard'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(oauthMessage(useSearchParams()[0].get('error')))
   const [busy, setBusy] = useState(false)
 
   if (user) return <Navigate to={from} replace />
@@ -32,7 +33,9 @@ export default function Login() {
     <div className="page max-w-md">
       <h1 className="page-title text-center">Welcome back</h1>
       <p className="mt-2 text-center text-slate-600 dark:text-slate-400">Log in to see your matches.</p>
-      <form onSubmit={submit} className="card mt-8 space-y-5 p-6 sm:p-8">
+      <div className="card mt-8 p-6 sm:p-8">
+      <SocialAuth />
+      <form onSubmit={submit} className="space-y-5">
         {error && <ErrorNote>{error}</ErrorNote>}
         <div>
           <label className="label" htmlFor="email">Email</label>
@@ -44,6 +47,7 @@ export default function Login() {
         </div>
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>
+      </div>
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         New here? <Link to="/register" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">Create an account</Link>
       </p>

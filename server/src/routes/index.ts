@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit'
 import { optionalAuth, requireAuth } from '../middleware/auth'
 import { env } from '../config/env'
 import * as auth from '../controllers/auth'
+import * as oauth from '../controllers/oauth'
 import * as users from '../controllers/users'
 import { listSkills } from '../controllers/skills'
 import { discover } from '../controllers/discover'
@@ -30,6 +31,9 @@ router.post('/auth/register', authLimiter, auth.register)
 router.post('/auth/login', authLimiter, auth.login)
 router.post('/auth/logout', auth.logout)
 router.get('/auth/me', requireAuth, auth.me)
+router.get('/auth/providers', oauth.providers)
+router.get('/auth/:provider', authLimiter, oauth.start)
+router.get('/auth/:provider/callback', authLimiter, oauth.callback)
 
 router.get('/skills', listSkills)
 router.get('/stats', stats)

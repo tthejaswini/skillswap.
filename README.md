@@ -71,3 +71,12 @@ cd server && npm test       # matching algorithm + API (needs MongoDB running)
 | PATCH | `/sessions/:id` | `{ action: "accept" \| "decline" \| "cancel" \| "complete" }` |
 | POST | `/sessions/:id/review` | `{ rating: 1-5, comment }` after completion |
 | GET | `/summary` | unread messages and sessions awaiting your reply |
+
+## Social sign-in (Google / GitHub)
+
+The login and register pages offer "Continue with Google" and "Continue with GitHub". They work once you create an OAuth app with each provider and put its keys in `server/.env` (see `.env.example`):
+
+- **Google**: Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application). Authorized redirect URI: `http://localhost:5173/api/auth/google/callback`.
+- **GitHub**: Settings → Developer settings → OAuth Apps → New. Authorization callback URL: `http://localhost:5173/api/auth/github/callback`.
+
+Restart the API after editing `.env`. Without keys, the buttons just show a friendly "not set up yet" message and email/password still works. People who sign in with a provider are matched to an existing account by verified email, or get a new one.

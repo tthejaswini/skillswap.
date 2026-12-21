@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorNote } from '../components/ui'
+import { SocialAuth } from '../components/SocialAuth'
 
 export default function Register() {
   const { user, register } = useAuth()
@@ -31,7 +32,9 @@ export default function Register() {
     <div className="page max-w-md">
       <h1 className="page-title text-center">Create your account</h1>
       <p className="mt-2 text-center text-slate-600 dark:text-slate-400">Takes a minute. Then pick your skills.</p>
-      <form onSubmit={submit} className="card mt-8 space-y-5 p-6 sm:p-8">
+      <div className="card mt-8 p-6 sm:p-8">
+      <SocialAuth />
+      <form onSubmit={submit} className="space-y-5">
         {error && <ErrorNote>{error}</ErrorNote>}
         <div>
           <label className="label" htmlFor="name">Full name</label>
@@ -54,6 +57,7 @@ export default function Register() {
         </div>
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
       </form>
+      </div>
       <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         Already have an account? <Link to="/login" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">Log in</Link>
       </p>
